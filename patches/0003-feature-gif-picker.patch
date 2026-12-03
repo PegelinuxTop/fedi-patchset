@@ -1,4 +1,4 @@
-From f819bcef0247336c3f422721df691ab37cca4b83 Mon Sep 17 00:00:00 2001
+From 462b0d6e6d0723e2ce7d8c52418fe29d0e5d0d5a Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:17:31 +0700
 Subject: [PATCH 03/10] feature/gif-picker: Tenor/Klipy GIF search (Essem,
@@ -10,15 +10,14 @@ Subject: [PATCH 03/10] feature/gif-picker: Tenor/Klipy GIF search (Essem,
  .../flavours/glitch/actions/compose.js        |  53 ++++-
  .../flavours/glitch/api_types/gif.ts          |   5 +
  .../flavours/glitch/api_types/instance.ts     |   5 +
- .../compose/components/upload_button.jsx      |  24 +-
- .../containers/upload_button_container.js     |  20 +-
+ .../features/compose/components/footer.tsx    |  18 ++
  .../gif_modal/components/gif_item.tsx         |  42 ++++
  .../glitch/features/gif_modal/index.tsx       | 214 ++++++++++++++++++
  .../features/ui/components/modal_root.jsx     |   4 +-
- .../flavours/glitch/locales/en.json           |  10 +-
+ .../flavours/glitch/locales/en.json           |   8 +
  app/javascript/flavours/glitch/models/gif.ts  |   6 +
  .../flavours/glitch/reducers/compose.js       |  32 ++-
- .../glitch/styles/mastodon/components.scss    |  81 ++++++-
+ .../glitch/styles/mastodon/components.scss    |  20 +-
  .../features/ui/components/modal_root.jsx     |   2 +-
  .../material-icons/400-24px/gif_box.svg       |   1 +
  app/lib/content_security_policy.rb            |  10 +-
@@ -36,7 +35,7 @@ Subject: [PATCH 03/10] feature/gif-picker: Tenor/Klipy GIF search (Essem,
  public/klipy-dark.svg                         |  64 ++++++
  public/klipy-light.svg                        |  65 ++++++
  public/tenor.svg                              |  22 ++
- 31 files changed, 886 insertions(+), 21 deletions(-)
+ 30 files changed, 803 insertions(+), 15 deletions(-)
  create mode 100644 app/controllers/api/v1/gifs_controller.rb
  create mode 100644 app/javascript/flavours/glitch/api_types/gif.ts
  create mode 100644 app/javascript/flavours/glitch/features/gif_modal/components/gif_item.tsx
@@ -101,10 +100,10 @@ index 0000000000..3b19ac73f6
 +  end
 +end
 diff --git a/app/javascript/flavours/glitch/actions/compose.js b/app/javascript/flavours/glitch/actions/compose.js
-index b030acbd32..619ef797d5 100644
+index 1860426a3b..cc07ddb2fa 100644
 --- a/app/javascript/flavours/glitch/actions/compose.js
 +++ b/app/javascript/flavours/glitch/actions/compose.js
-@@ -71,6 +71,11 @@ export const COMPOSE_LANGUAGE_CHANGE     = 'COMPOSE_LANGUAGE_CHANGE';
+@@ -70,6 +70,11 @@ export const COMPOSE_LANGUAGE_CHANGE     = 'COMPOSE_LANGUAGE_CHANGE';
  export const COMPOSE_EMOJI_INSERT = 'COMPOSE_EMOJI_INSERT';
  
  export const COMPOSE_DOODLE_SET        = 'COMPOSE_DOODLE_SET';
@@ -116,7 +115,7 @@ index b030acbd32..619ef797d5 100644
  
  export const COMPOSE_POLL_ADD             = 'COMPOSE_POLL_ADD';
  export const COMPOSE_POLL_REMOVE          = 'COMPOSE_POLL_REMOVE';
-@@ -90,7 +95,6 @@ export const COMPOSE_FOCUS = 'COMPOSE_FOCUS';
+@@ -89,7 +94,6 @@ export const COMPOSE_FOCUS = 'COMPOSE_FOCUS';
  
  const messages = defineMessages({
    uploadErrorLimit: { id: 'upload_error.limit', defaultMessage: 'File upload limit exceeded.' },
@@ -124,7 +123,7 @@ index b030acbd32..619ef797d5 100644
    uploadQuote: { id: 'upload_error.quote', defaultMessage: 'File upload not allowed with quotes.' },
    open: { id: 'compose.published.open', defaultMessage: 'Open' },
    published: { id: 'compose.published.body', defaultMessage: 'Post published.' },
-@@ -128,12 +132,14 @@ export function changeCompose(text) {
+@@ -121,12 +125,14 @@ export function changeCompose(text) {
    };
  }
  
@@ -140,7 +139,7 @@ index b030acbd32..619ef797d5 100644
        prependCWRe: prependCWRe,
      });
  
-@@ -366,7 +372,47 @@ export function doodleSet(options) {
+@@ -340,7 +346,47 @@ export function doodleSet(options) {
    };
  }
  
@@ -189,7 +188,7 @@ index b030acbd32..619ef797d5 100644
    return function (dispatch, getState) {
      // Exit if there's a quote.
      if (getState().compose.get('quoted_status_id')) {
-@@ -401,6 +447,7 @@ export function uploadCompose(files) {
+@@ -375,6 +421,7 @@ export function uploadCompose(files) {
  
        const data = new FormData();
        data.append('file', file);
@@ -223,125 +222,56 @@ index 46bdce3f41..1606901908 100644
 +    };
    };
  }
-diff --git a/app/javascript/flavours/glitch/features/compose/components/upload_button.jsx b/app/javascript/flavours/glitch/features/compose/components/upload_button.jsx
-index 4f17a67d3d..0ea4c3ee41 100644
---- a/app/javascript/flavours/glitch/features/compose/components/upload_button.jsx
-+++ b/app/javascript/flavours/glitch/features/compose/components/upload_button.jsx
-@@ -8,6 +8,7 @@ import { connect } from 'react-redux';
+diff --git a/app/javascript/flavours/glitch/features/compose/components/footer.tsx b/app/javascript/flavours/glitch/features/compose/components/footer.tsx
+index 92c6d938c4..33b4b5b8cf 100644
+--- a/app/javascript/flavours/glitch/features/compose/components/footer.tsx
++++ b/app/javascript/flavours/glitch/features/compose/components/footer.tsx
+@@ -12,6 +12,7 @@ import {
+ } from '@phosphor-icons/react';
  
- import PhotoLibraryIcon from '@/material-icons/400-20px/photo_library.svg?react';
- import BrushIcon from '@/material-icons/400-24px/brush.svg?react';
+ import { addPoll, uploadCompose } from '@/flavours/glitch/actions/compose';
++import { openModal } from '@/flavours/glitch/actions/modal';
+ import { Button, IconButton } from '@/flavours/glitch/components/button';
+ import type { OnEmojiPick } from '@/flavours/glitch/components/emoji/picker';
+ import { EmojiPickerButton } from '@/flavours/glitch/components/emoji/picker';
+@@ -20,6 +21,7 @@ import {
+   useAppDispatch,
+   useAppSelector,
+ } from '@/flavours/glitch/store';
 +import GifBoxIcon from '@/material-icons/400-24px/gif_box.svg?react';
- import UploadFileIcon from '@/material-icons/400-24px/upload_file.svg?react';
  
- import { injectIntl } from '@/flavours/glitch/components/intl';
-@@ -17,11 +18,13 @@ import { DropdownIconButton } from './dropdown_icon_button';
- const messages = defineMessages({
-   upload: { id: 'upload_button.label', defaultMessage: 'Add images, a video or an audio file' },
-   doodle: { id: 'compose.attach.doodle', defaultMessage: 'Draw something' },
-+  gif:    { id: 'compose.attach.gif', defaultMessage: 'Upload GIF' },
- });
+ import classes from '../styles.module.scss';
  
- const makeMapStateToProps = () => {
-   const mapStateToProps = state => ({
-     acceptContentTypes: state.getIn(['media_attachments', 'accept_content_types']),
-+    supportsGif: state.server.server.item?.configuration.gif_search.enabled,
-   });
+@@ -49,6 +51,13 @@ export const ComposeFooter: React.FC<{ onEmojiPick: OnEmojiPick }> = ({
+     dispatch(addPoll());
+   }, [dispatch]);
  
-   return mapStateToProps;
-@@ -33,9 +36,13 @@ class UploadButton extends ImmutablePureComponent {
-     disabled: PropTypes.bool,
-     onSelectFile: PropTypes.func.isRequired,
-     onDoodleOpen: PropTypes.func.isRequired,
-+    onEmbedGif: PropTypes.func.isRequired,
-+    onModalClose: PropTypes.func.isRequired,
-+    onModalOpen: PropTypes.func.isRequired,
-     style: PropTypes.object,
-     resetFileKey: PropTypes.number,
-     acceptContentTypes: ImmutablePropTypes.listOf(PropTypes.string).isRequired,
-+    supportsGif: PropTypes.bool.isRequired,
-     intl: PropTypes.object.isRequired,
-   };
- 
-@@ -48,8 +55,10 @@ class UploadButton extends ImmutablePureComponent {
-   handleSelect = (value) => {
-     if (value === 'upload') {
-       this.fileElement.click();
--    } else {
-+    } else if (value === 'doodle') {
-       this.props.onDoodleOpen();
-+    } else if (value === 'gif') {
-+      this.props.onEmbedGif();
-     }
-   };
- 
-@@ -58,7 +67,7 @@ class UploadButton extends ImmutablePureComponent {
-   };
- 
-   render () {
--    const { intl, resetFileKey, disabled, acceptContentTypes } = this.props;
-+    const { intl, resetFileKey, disabled, acceptContentTypes, supportsGif } = this.props;
- 
-     const message = intl.formatMessage(messages.upload);
- 
-@@ -74,9 +83,18 @@ class UploadButton extends ImmutablePureComponent {
-         iconComponent: BrushIcon,
-         value: 'doodle',
-         text: intl.formatMessage(messages.doodle),
--      },
-+      }
-     ];
- 
-+    if (supportsGif) {
-+      options.push({
-+        icon: 'gif-box',
-+        iconComponent: GifBoxIcon,
-+        value: 'gif',
-+        text: intl.formatMessage(messages.gif),
-+      });
-+    }
++  const gifEnabled = useAppSelector(
++    (state) => state.server.server.item?.configuration.gif_search.enabled,
++  );
++  const handleGif = useCallback(() => {
++    dispatch(openModal({ modalType: 'GIF', modalProps: { noEsc: true } }));
++  }, [dispatch]);
 +
-     return (
-       <div className='compose-form__upload-button'>
-         <DropdownIconButton
-diff --git a/app/javascript/flavours/glitch/features/compose/containers/upload_button_container.js b/app/javascript/flavours/glitch/features/compose/containers/upload_button_container.js
-index 67f14dab3a..572cf5c8f5 100644
---- a/app/javascript/flavours/glitch/features/compose/containers/upload_button_container.js
-+++ b/app/javascript/flavours/glitch/features/compose/containers/upload_button_container.js
-@@ -1,7 +1,7 @@
- import { connect } from 'react-redux';
+   let publishText = (
+     <FormattedMessage id='compose.publish' defaultMessage='Publish' />
+   );
+@@ -64,6 +73,15 @@ export const ComposeFooter: React.FC<{ onEmojiPick: OnEmojiPick }> = ({
+     <footer className={classes.footer}>
+       <ComposeUploadButton disabled={hasQuote} />
  
- import { uploadCompose } from '../../../actions/compose';
--import { openModal } from '../../../actions/modal';
-+import { openModal, closeModal } from '../../../actions/modal';
- import UploadButton from '../components/upload_button';
++      {gifEnabled && (
++        <IconButton size='sm' icon={GifBoxIcon} onClick={handleGif}>
++          <FormattedMessage
++            id='compose.attach.gif'
++            defaultMessage='Upload GIF'
++          />
++        </IconButton>
++      )}
++
+       <EmojiPickerButton onPick={onEmojiPick} />
  
- const mapStateToProps = state => {
-@@ -31,6 +31,24 @@ const mapDispatchToProps = dispatch => ({
-       modalProps: { noEsc: true, noClose: true },
-     }));
-   },
-+
-+  onEmbedGif() {
-+    dispatch(openModal({
-+      modalType: 'GIF',
-+      modalProps: { noEsc: true },
-+    }));
-+  },
-+
-+  onModalClose() {
-+    dispatch(closeModal({
-+      modalType: undefined,
-+      ignoreFocus: false,
-+    }));
-+  },
-+
-+  onModalOpen(props) {
-+    dispatch(openModal({ modalType: 'ACTIONS', modalProps: props }));
-+  },
- });
- 
- export default connect(mapStateToProps, mapDispatchToProps)(UploadButton);
+       <IconButton
 diff --git a/app/javascript/flavours/glitch/features/gif_modal/components/gif_item.tsx b/app/javascript/flavours/glitch/features/gif_modal/components/gif_item.tsx
 new file mode 100644
 index 0000000000..6ecdb8e756
@@ -611,7 +541,7 @@ index 0000000000..141c1826f7
 +  );
 +};
 diff --git a/app/javascript/flavours/glitch/features/ui/components/modal_root.jsx b/app/javascript/flavours/glitch/features/ui/components/modal_root.jsx
-index d6fb7a16e4..9863ee9ac9 100644
+index ab4165610c..91bb5e2621 100644
 --- a/app/javascript/flavours/glitch/features/ui/components/modal_root.jsx
 +++ b/app/javascript/flavours/glitch/features/ui/components/modal_root.jsx
 @@ -5,6 +5,7 @@ import { Helmet } from '@unhead/react/helmet';
@@ -630,15 +560,15 @@ index d6fb7a16e4..9863ee9ac9 100644
  import DeprecatedSettingsModal from './deprecated_settings_modal';
  import DoodleModal from './doodle_modal';
  import { FavouriteModal } from './favourite_modal';
-@@ -52,7 +54,6 @@ import { MediaModal } from './media_modal';
+@@ -51,7 +53,6 @@ import { ImageModal } from './image_modal';
+ import { MediaModal } from './media_modal';
  import { ModalPlaceholder } from './modal_placeholder';
  import VideoModal from './video_modal';
- import { VisibilityModal } from './visibility_modal';
 -import { PrivateQuoteNotify } from './confirmation_modals/private_quote_notify';
  
  export const MODAL_COMPONENTS = {
    'MEDIA': () => Promise.resolve({ default: MediaModal }),
-@@ -62,6 +63,7 @@ export const MODAL_COMPONENTS = {
+@@ -61,6 +62,7 @@ export const MODAL_COMPONENTS = {
    'BOOST': () => Promise.resolve({ default: BoostModal }),
    'FAVOURITE': () => Promise.resolve({ default: FavouriteModal }),
    'DOODLE': () => Promise.resolve({ default: DoodleModal }),
@@ -647,18 +577,19 @@ index d6fb7a16e4..9863ee9ac9 100644
    'CONFIRM_DELETE_STATUS': () => Promise.resolve({ default: ConfirmDeleteStatusModal }),
    'CONFIRM_DELETE_LIST': () => Promise.resolve({ default: ConfirmDeleteListModal }),
 diff --git a/app/javascript/flavours/glitch/locales/en.json b/app/javascript/flavours/glitch/locales/en.json
-index 08a5ca27ee..e6b6974a46 100644
+index 5b29e2db2a..d4d3aef43e 100644
 --- a/app/javascript/flavours/glitch/locales/en.json
 +++ b/app/javascript/flavours/glitch/locales/en.json
-@@ -16,6 +16,7 @@
-   "column_header.profile": "Profile",
+@@ -14,6 +14,8 @@
+   "column.reacted_by": "Reacted by",
+   "column.reblogged_by": "Boosted by",
    "community.column_settings.allow_local_only": "Show local-only toots",
-   "compose.attach.doodle": "Draw something",
++  "compose.attach.doodle": "Draw something",
 +  "compose.attach.gif": "Upload GIF",
    "compose.change_federation": "Change federation settings",
    "compose.content-type.change": "Change advanced formatting options",
    "compose.content-type.html": "HTML",
-@@ -42,6 +43,10 @@
+@@ -46,6 +48,10 @@
    "federation.local_only.short": "Local-only",
    "firehose.bubble": "Bubble servers",
    "firehose.column_settings.allow_local_only": "Show local-only posts in \"All\"",
@@ -669,26 +600,15 @@ index 08a5ca27ee..e6b6974a46 100644
    "home.column_settings.advanced": "Advanced",
    "home.column_settings.filter_regex": "Filter out by regular expressions",
    "home.column_settings.show_direct": "Show private mentions",
-@@ -50,9 +55,8 @@
-   "keyboard_shortcuts.secondary_toot": "to send toot using secondary privacy setting",
-   "moved_to_warning": "This account is marked as moved to {moved_to_link}, and may thus not accept new follows.",
-   "navigation_bar.app_settings": "App settings",
--  "notification.reaction": "{name} reacted to your post <e>with</e>",
--  "notification.reaction.name_and_others_with_link": "{name} and <a>{count, plural, one {# other} other {# others}}</a> reacted to your post",
-   "navigation_bar.live_feed_bubble": "Live feed (bubble)",
-+  "notification.reaction.name_and_others_with_link": "{name} and <a>{count, plural, one {# other} other {# others}}</a> reacted to your post",
-   "notifications.column_settings.filter_bar.show_bar": "Show filter bar",
-   "notifications.column_settings.reaction": "Reactions:",
-   "notifications.filter.reactions": "Reactions",
-@@ -81,6 +85,7 @@
-   "settings.media_letterbox": "Letterbox media",
-   "settings.media_letterbox_hint": "Scale down and letterbox media to fill the image containers instead of stretching and cropping them",
+@@ -73,6 +79,7 @@
+   "settings.inline_preview_cards": "Inline preview cards for external links",
+   "settings.media": "Media",
    "settings.media_reveal_behind_cw": "Reveal sensitive media behind a CW by default",
 +  "settings.mention_reblogger": "Mention booster when replying to a boosted post",
    "settings.notifications.favicon_badge": "Unread notifications favicon badge",
    "settings.notifications.favicon_badge.hint": "Add a badge for unread notifications to the favicon",
    "settings.notifications.tab_badge": "Unread notifications badge",
-@@ -119,6 +124,7 @@
+@@ -100,6 +107,7 @@
    "settings.tag_misleading_links.hint": "Add a visual indication with the link target host to every link not mentioning it explicitly",
    "settings.wide_view": "Wide view (Desktop mode only)",
    "settings.wide_view_hint": "Stretches columns to better fill the available space.",
@@ -709,7 +629,7 @@ index 0000000000..a21dbb2b8b
 +type GifResultShape = Required<ApiGifResultJSON>;
 +export type GifResult = RecordOf<GifResultShape>;
 diff --git a/app/javascript/flavours/glitch/reducers/compose.js b/app/javascript/flavours/glitch/reducers/compose.js
-index 23dd16d93d..b63c6e6a98 100644
+index c8e0613769..94f0dab398 100644
 --- a/app/javascript/flavours/glitch/reducers/compose.js
 +++ b/app/javascript/flavours/glitch/reducers/compose.js
 @@ -52,6 +52,10 @@ import {
@@ -767,7 +687,7 @@ index 23dd16d93d..b63c6e6a98 100644
  const hydrate = (state, hydratedState) => {
    state = clearAll(state.merge(hydratedState));
  
-@@ -564,7 +584,7 @@ export const composeReducer = (state = initialState, action) => {
+@@ -560,7 +580,7 @@ export const composeReducer = (state = initialState, action) => {
      return state.withMutations(map => {
        map.set('id', null);
        map.set('in_reply_to', action.status.get('id'));
@@ -776,7 +696,7 @@ index 23dd16d93d..b63c6e6a98 100644
        map.set('privacy', privacyPreference(action.status.get('visibility'), state.get('default_privacy')));
        map.update(
          'advanced_options',
-@@ -693,6 +713,14 @@ export const composeReducer = (state = initialState, action) => {
+@@ -674,6 +694,14 @@ export const composeReducer = (state = initialState, action) => {
      return insertEmoji(state, action.position, action.emoji, action.needsSpace);
    case COMPOSE_DOODLE_SET:
      return state.mergeIn(['doodle'], action.options);
@@ -792,36 +712,10 @@ index 23dd16d93d..b63c6e6a98 100644
      const do_not_federate = !!action.status.get('local_only');
      let text = action.raw_text || unescapeHTML(expandMentions(action.status));
 diff --git a/app/javascript/flavours/glitch/styles/mastodon/components.scss b/app/javascript/flavours/glitch/styles/mastodon/components.scss
-index 9f018f29e0..bbf82629b4 100644
+index 96bc0f4cb4..0b68f6efeb 100644
 --- a/app/javascript/flavours/glitch/styles/mastodon/components.scss
 +++ b/app/javascript/flavours/glitch/styles/mastodon/components.scss
-@@ -518,11 +518,17 @@ body > [data-popover-placement] {
- }
- 
- .autosuggest-account .account__avatar,
-+.account__emoji,
- .autosuggest-emoji .emojione {
-   display: block;
-   width: 24px;
-   height: 24px;
-   flex: 0 0 auto;
-+
-+  img {
-+    height: 100%;
-+    width: 100%;
-+  }
- }
- 
- .compose-form {
-@@ -1597,6 +1603,7 @@ body > [data-popover-placement] {
- 
-     & > .status__content,
-     & > .status__action-bar,
-+    & > .reactions-bar,
-     & > .media-gallery,
-     & > div > .video-player,
-     & > .audio-player,
-@@ -1865,6 +1872,14 @@ body > [data-popover-placement] {
+@@ -668,6 +668,14 @@ body > [data-popover-placement] {
    &-spacer {
      flex-grow: 1;
    }
@@ -835,8 +729,8 @@ index 9f018f29e0..bbf82629b4 100644
 +  }
  }
  
- .detailed-status__action-bar-dropdown {
-@@ -5242,6 +5257,10 @@ a.status-card {
+ .detailed-status__meta {
+@@ -2712,6 +2720,10 @@ a.status-card {
    text-align: center;
  }
  
@@ -847,24 +741,7 @@ index 9f018f29e0..bbf82629b4 100644
  .column-settings {
    display: flex;
    flex-direction: column;
-@@ -6954,6 +6973,7 @@ a.status-card {
- }
- 
- .doodle-modal,
-+.gif-modal,
- .boost-modal,
- .report-modal,
- .actions-modal,
-@@ -9068,6 +9088,8 @@ noscript {
-   }
- 
-   &--empty {
-+    margin-top: 0;
-+
-     .emoji-button {
-       padding: 0;
-     }
-@@ -10189,7 +10211,8 @@ noscript {
+@@ -7021,7 +7033,8 @@ noscript {
      }
    }
  
@@ -874,7 +751,7 @@ index 9f018f29e0..bbf82629b4 100644
      margin-top: 30px;
      border: 1px solid var(--color-border-primary);
      border-radius: 4px;
-@@ -10837,6 +10860,10 @@ noscript {
+@@ -7529,6 +7542,10 @@ noscript {
      color: var(--color-text-favourite-highlight);
    }
  
@@ -885,7 +762,7 @@ index 9f018f29e0..bbf82629b4 100644
    &--reblog &__icon {
      color: var(--color-text-success);
    }
-@@ -11061,6 +11088,7 @@ noscript {
+@@ -7706,6 +7723,7 @@ noscript {
  
    .status__content,
    .status__action-bar,
@@ -893,69 +770,11 @@ index 9f018f29e0..bbf82629b4 100644
    .media-gallery,
    .video-player,
    .audio-player,
-@@ -11295,6 +11323,57 @@ noscript {
-   }
- }
- 
-+.gif-modal__container {
-+  text-align: center;
-+  padding: 20px;
-+
-+  .icon-button {
-+    margin: 10px;
-+  }
-+
-+  .search__input {
-+    padding-inline-start: 16px;
-+    padding-inline-end: 16px + 15px + 8px;
-+  }
-+
-+  .emoji-mart-search-icon {
-+    inset-inline-end: 20px;
-+    top: 66px;
-+    padding: 0;
-+    margin: 10px 10px 6px;
-+    opacity: 1;
-+    color: var(--color-text-tertiary);
-+
-+    &:disabled {
-+      opacity: 0.38;
-+    }
-+  }
-+
-+  > .gif-modal__results {
-+    padding-top: 16px;
-+
-+    .media-gallery__item {
-+      &:hover {
-+        opacity: 0.5;
-+      }
-+
-+      &-thumbnail {
-+        padding: 0;
-+        border: 0;
-+
-+        &:disabled {
-+          opacity: 0.5;
-+          cursor: not-allowed;
-+        }
-+      }
-+    }
-+  }
-+
-+  > .circular-progress {
-+    margin: 16px 0;
-+  }
-+}
-+
- .content-warning {
-   display: block;
-   box-sizing: border-box;
 diff --git a/app/javascript/mastodon/features/ui/components/modal_root.jsx b/app/javascript/mastodon/features/ui/components/modal_root.jsx
-index 97e794a94d..d457fee017 100644
+index 46fc0d71b0..0596fbd344 100644
 --- a/app/javascript/mastodon/features/ui/components/modal_root.jsx
 +++ b/app/javascript/mastodon/features/ui/components/modal_root.jsx
-@@ -43,12 +43,12 @@ import {
+@@ -43,11 +43,11 @@ import {
    ConfirmRevokeQuoteModal,
    QuietPostQuoteInfoModal,
  } from './confirmation_modals';
@@ -964,7 +783,6 @@ index 97e794a94d..d457fee017 100644
  import { MediaModal } from './media_modal';
  import { ModalPlaceholder } from './modal_placeholder';
  import VideoModal from './video_modal';
- import { VisibilityModal } from './visibility_modal';
 -import { PrivateQuoteNotify } from './confirmation_modals/private_quote_notify';
  
  export const MODAL_COMPONENTS = {
@@ -1194,7 +1012,7 @@ index 0000000000..1632256508
 +  has_many :results, serializer: GifResultSerializer
 +end
 diff --git a/app/serializers/rest/instance_serializer.rb b/app/serializers/rest/instance_serializer.rb
-index 8d655f8ede..5bcc8aed12 100644
+index 16030ea983..600c652dc1 100644
 --- a/app/serializers/rest/instance_serializer.rb
 +++ b/app/serializers/rest/instance_serializer.rb
 @@ -100,6 +100,7 @@ class REST::InstanceSerializer < ActiveModel::Serializer
@@ -1249,7 +1067,7 @@ index 0000000000..1643c2f19f
 +  end
 +end
 diff --git a/config/application.rb b/config/application.rb
-index 6f8a79d68d..04997836ef 100644
+index f7d0ac5de5..9a0e0b00f2 100644
 --- a/config/application.rb
 +++ b/config/application.rb
 @@ -31,6 +31,7 @@ require_relative '../lib/paperclip/gif_transcoder'
@@ -1260,7 +1078,7 @@ index 6f8a79d68d..04997836ef 100644
  require_relative '../lib/terrapin/multi_pipe_extensions'
  require_relative '../lib/mastodon/middleware/public_file_server'
  require_relative '../lib/mastodon/middleware/socket_cleanup'
-@@ -103,6 +104,7 @@ module Mastodon
+@@ -104,6 +105,7 @@ module Mastodon
      config.x.mastodon = config_for(:mastodon)
      config.x.omniauth = config_for(:omniauth)
      config.x.translation = config_for(:translation)
@@ -1280,7 +1098,7 @@ index 0000000000..95daf0186f
 +  tenor:
 +    api_key: <%= ENV.fetch('TENOR_API_KEY', nil) %>
 diff --git a/config/locales-glitch/en.yml b/config/locales-glitch/en.yml
-index e89374d87e..f723bf5f23 100644
+index 1cc466ffdf..42033b858b 100644
 --- a/config/locales-glitch/en.yml
 +++ b/config/locales-glitch/en.yml
 @@ -23,12 +23,18 @@ en:
@@ -1319,10 +1137,10 @@ index e89374d87e..f723bf5f23 100644
      reaction:
        body: "%{name} reacted to your post:"
 diff --git a/config/routes/api.rb b/config/routes/api.rb
-index 1df408af21..f6c22fd6ff 100644
+index cd4bd0ce18..0d91c965b6 100644
 --- a/config/routes/api.rb
 +++ b/config/routes/api.rb
-@@ -123,6 +123,7 @@ namespace :api, format: false do
+@@ -107,6 +107,7 @@ namespace :api, format: false do
      resources :filters, only: [:index, :create, :show, :update, :destroy]
      resources :endorsements, only: [:index]
      resources :markers, only: [:index, :create]

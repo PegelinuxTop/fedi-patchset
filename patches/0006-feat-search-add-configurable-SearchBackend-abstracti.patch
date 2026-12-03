@@ -1,4 +1,4 @@
-From a2f4ab2216cb66d9be52f8bcac157a7e7b1e19cc Mon Sep 17 00:00:00 2001
+From afbbcee74dceeceb784492391afc4d2c904d1064 Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Mon, 26 Oct 2026 06:19:10 +0700
 Subject: [PATCH 06/10] feat(search): add configurable SearchBackend
@@ -204,10 +204,10 @@ index 0000000000..2f3db3e445
 +  end
 +end
 diff --git a/app/serializers/initial_state_serializer.rb b/app/serializers/initial_state_serializer.rb
-index 75632772cf..a0812600d4 100644
+index d8742d7f2f..77f2847e4b 100644
 --- a/app/serializers/initial_state_serializer.rb
 +++ b/app/serializers/initial_state_serializer.rb
-@@ -141,7 +141,7 @@ class InitialStateSerializer < ActiveModel::Serializer
+@@ -142,7 +142,7 @@ class InitialStateSerializer < ActiveModel::Serializer
        profile_directory: Setting.profile_directory,
        registrations_open: Setting.registrations_mode != 'none' && !Rails.configuration.x.single_user_mode,
        repository: Mastodon::Version.repository,
@@ -217,7 +217,7 @@ index 75632772cf..a0812600d4 100644
        source_url: instance_presenter.source_url,
        sso_redirect: sso_redirect,
 diff --git a/app/services/search_service.rb b/app/services/search_service.rb
-index fd5a186cd3..9ec5706887 100644
+index 49981020cd..9fd882010e 100644
 --- a/app/services/search_service.rb
 +++ b/app/services/search_service.rb
 @@ -29,7 +29,7 @@ class SearchService < BaseService

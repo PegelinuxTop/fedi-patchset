@@ -5,8 +5,8 @@ on top of a current [glitch-soc](https://github.com/glitch-soc/mastodon) checkou
 from a stack of ten patches.
 
 - **Base commit**: `.base-commit` — glitch-soc `main`
-  `29468cc4c6427395eb99218706542b1a89e43720` (2026-11-03, v4.7.5)
-- **Result**: 10 patches, 486 files changed, +55291 / −318 against that commit
+  `0156ded645a605b64cc70aa2e1483129e9f398b3` (2026-12-02, v5.1.0-alpha.2)
+- **Result**: 10 patches, 468 files changed, +54919 / −282 against that commit
 - **Licence**: AGPL-3.0, like glitch-soc and Mastodon — see [LICENSE](LICENSE)
 
 ## Why this exists
@@ -102,13 +102,13 @@ scripts/check-ruby-syntax.mjs    parse changed Ruby files without Ruby (Prism/WA
 
 | # | Patch | Files | Contents |
 |---|-------|-------|----------|
-| 1 | `feature/reaction-list` | 97 | Emoji reactions (TheEssem): status-reaction API, service layer, federation, notifications, reaction list UI, notification/admin settings, 2 migrations + 2 post-migrations |
-| 2 | `feature/bubble-timeline` | 60 | Bubble timeline (TheEssem): bubble-domain API + admin UI, `BUBBLE` feed and column, streaming channels, fan-out, settings, 3 migrations — plus the fork's per-timeline boost/reply settings wired through fan-out and their specs |
-| 3 | `feature/gif-picker` | 31 | Tenor/Klipy GIF search (TheEssem): GIF API client + picker UI, `gif_search` in the instance serializers, locales |
-| 4 | `fedi/branding-themes` | 273 | The operator's own customisations: sign-in banner, local-settings page, qrtool decoder, custom modern/gekka/sakura/tangerine UI themes and skins, reject-pattern settings, locale additions, 3 migrations — plus the runtime, lint and spec fixes of deviations 8–10 |
-| 5 | `fedi/compat-overlay` | 14 | Reconciliation with glitch-soc and with the repo's own check suite: Elk footer link, Docker `qrtool` stage, `ja.yml` blurhash strings, `en.json` reaction notification, `eslint.config.mjs`, lint fixes for five files the fork does not otherwise touch, and three upstream specs adjusted for the fork's behaviour and its root-level `domain_blocks.csv` |
+| 1 | `feature/reaction-list` | 93 | Emoji reactions (TheEssem): status-reaction API, service layer, federation, notifications, reaction list UI, notification/admin settings, 2 migrations + 2 post-migrations |
+| 2 | `feature/bubble-timeline` | 59 | Bubble timeline (TheEssem): bubble-domain API + admin UI, `BUBBLE` feed and column, streaming channels, fan-out, settings, 3 migrations — plus the fork's per-timeline boost/reply settings wired through fan-out and their specs |
+| 3 | `feature/gif-picker` | 30 | Tenor/Klipy GIF search (TheEssem): GIF API client + picker UI, `gif_search` in the instance serializers, locales |
+| 4 | `fedi/branding-themes` | 263 | The operator's own customisations: sign-in banner, local-settings page, qrtool decoder, custom modern/gekka/sakura/tangerine UI themes and skins, reject-pattern settings, locale additions, 3 migrations — plus the runtime, lint and spec fixes of deviations 8–10 |
+| 5 | `fedi/compat-overlay` | 9 | Reconciliation with glitch-soc and with the repo's own check suite: Elk footer link, Docker `qrtool` stage, `ja.yml` blurhash strings, `en.json` reaction notification, `eslint.config.mjs`, lint fixes for five files the fork does not otherwise touch, and three upstream specs adjusted for the fork's behaviour and its root-level `domain_blocks.csv` |
 
-Per-patch sizes are 2391/+92−, 1476/+83−, 886/+21−, 49748/+113− and 74/+10−
+Per-patch sizes are 2304/+72−, 1444/+84−, 803/+15−, 49620/+98− and 68/+5−
 (lines added/removed). The split is by feature or customisation, so an upstream
 rebase conflicts on the furthest patch that touches a file. Shared configuration
 that serves more than one feature (`config/settings.yml`, `db/schema.rb`,

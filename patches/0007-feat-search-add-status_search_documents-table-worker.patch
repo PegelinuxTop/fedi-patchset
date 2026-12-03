@@ -1,4 +1,4 @@
-From 086a839be3dc753ddd8522e32af20814e71d2291 Mon Sep 17 00:00:00 2001
+From 2efa25f355810046b4468375a2f0a2c7e44f83ad Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Mon, 26 Oct 2026 06:19:18 +0700
 Subject: [PATCH 07/10] feat(search): add status_search_documents table,
@@ -169,7 +169,7 @@ index 0000000000..10b64ea41b
 +  end
 +end
 diff --git a/config/sidekiq.yml b/config/sidekiq.yml
-index ae30a5c011..8f2c7fa548 100644
+index 43a0b7161f..e984b6760a 100644
 --- a/config/sidekiq.yml
 +++ b/config/sidekiq.yml
 @@ -4,6 +4,7 @@

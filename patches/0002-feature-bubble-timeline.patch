@@ -1,4 +1,4 @@
-From c5772d7e738844d2b5969eeaaeb53128399f1f16 Mon Sep 17 00:00:00 2001
+From 1d1834705108f4d977ebd872f8700c49cea040c5 Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:07:48 +0700
 Subject: [PATCH 02/10] feature/bubble-timeline: bubble domains, timeline +
@@ -6,7 +6,7 @@ Subject: [PATCH 02/10] feature/bubble-timeline: bubble domains, timeline +
 
 ---
  .../admin/bubble_domains_controller.rb        |  49 +++++
- .../v1/instances/bubble_domains_controller.rb |  35 +++
+ .../v1/instances/bubble_domains_controller.rb |  35 ++++
  .../api/v1/timelines/public_controller.rb     |   9 +-
  .../api/v1/timelines/topic_controller.rb      |   2 +
  .../flavours/glitch/actions/server.ts         |   9 +
@@ -15,23 +15,22 @@ Subject: [PATCH 02/10] feature/bubble-timeline: bubble domains, timeline +
  .../flavours/glitch/api/instance.ts           |   3 +
  .../flavours/glitch/features/about/index.jsx  |  38 +++-
  .../components/column_settings.jsx            |  50 +++++
- .../components/feed_column_settings.tsx       |  69 ++++++
+ .../components/feed_column_settings.tsx       |  69 +++++++
  .../containers/column_settings_container.js   |  29 +++
- .../glitch/features/bubble_timeline/index.jsx | 201 ++++++++++++++++++
- .../glitch/features/compose/index.tsx         |  15 ++
- .../glitch/features/firehose/index.jsx        | 135 ++++++++----
- .../features/hashtag_timeline/index.jsx       |   2 +
- .../features/navigation_panel/index.tsx       |   6 +-
+ .../glitch/features/bubble_timeline/index.jsx | 179 ++++++++++++++++++
+ .../glitch/features/firehose/index.jsx        | 129 +++++++++----
+ .../features/hashtag_timeline/index.jsx       |   2 +-
+ .../features/navigation_panel/hooks.tsx       |  18 +-
  .../columns_area/multi_column_content.tsx     |   2 +
  .../flavours/glitch/features/ui/index.jsx     |   3 +
  .../flavours/glitch/reducers/server.ts        |  28 +++
- .../features/hashtag_timeline/index.jsx       |   2 +
+ .../features/hashtag_timeline/index.jsx       |   2 +-
  .../material-icons/400-24px/bubble_chart.svg  |   1 +
  app/models/account.rb                         |   8 +-
  app/models/bubble_domain.rb                   |  41 ++++
- app/models/form/admin_settings.rb             |  22 +-
+ app/models/form/admin_settings.rb             |  22 ++-
  app/models/link_feed.rb                       |   5 +
- app/models/public_feed.rb                     |  22 +-
+ app/models/public_feed.rb                     |  22 ++-
  app/models/tag_feed.rb                        |   6 +
  app/policies/bubble_domain_policy.rb          |   7 +
  app/services/batched_remove_status_service.rb |   7 +-
@@ -39,10 +38,10 @@ Subject: [PATCH 02/10] feature/bubble-timeline: bubble domains, timeline +
  app/services/remove_status_service.rb         |   2 +
  .../bubble_domains/_bubble_domain.html.haml   |   5 +
  .../admin/bubble_domains/index.html.haml      |  18 ++
- app/views/admin/bubble_domains/new.html.haml  |  11 +
+ app/views/admin/bubble_domains/new.html.haml  |  11 ++
  app/views/admin/settings/about/show.html.haml |   8 +
  .../admin/settings/discovery/show.html.haml   |  14 ++
- config/locales/en.yml                         |  22 ++
+ config/locales/en.yml                         |  22 +++
  config/navigation.rb                          |   1 +
  config/routes/admin.rb                        |   2 +
  config/routes/web_app.rb                      |   1 +
@@ -50,22 +49,22 @@ Subject: [PATCH 02/10] feature/bubble-timeline: bubble domains, timeline +
  .../20240114042123_create_bubble_domains.rb   |  13 ++
  ...804_add_bubble_timeline_preview_setting.rb |  19 ++
  ...d_bubble_timeline_topic_preview_setting.rb |  19 ++
- db/schema.rb                                  |  23 ++
- lib/mastodon/cli/bubble_domains.rb            |  81 +++++++
+ db/schema.rb                                  |  23 +++
+ lib/mastodon/cli/bubble_domains.rb            |  81 ++++++++
  lib/mastodon/cli/main.rb                      |   4 +
  spec/fabricators/bubble_domain_fabricator.rb  |   5 +
- spec/lib/mastodon/cli/bubble_domains_spec.rb  | 100 +++++++++
- spec/models/bubble_domain_spec.rb             |  53 +++++
+ spec/lib/mastodon/cli/bubble_domains_spec.rb  | 100 ++++++++++
+ spec/models/bubble_domain_spec.rb             |  53 ++++++
  spec/models/public_feed_spec.rb               |   1 +
  spec/models/tag_feed_spec.rb                  |   1 +
  spec/requests/admin/bubble_domains_spec.rb    |  16 ++
- .../api/v1/instances/bubble_domains_spec.rb   | 137 ++++++++++++
+ .../api/v1/instances/bubble_domains_spec.rb   | 137 ++++++++++++++
  spec/requests/api/v1/timelines/link_spec.rb   |   3 +-
  spec/requests/api/v1/timelines/public_spec.rb |   3 +-
  spec/requests/api/v1/timelines/tag_spec.rb    |   3 +-
- .../services/fan_out_on_write_service_spec.rb |  82 +++++++
- streaming/index.js                            |  43 +++-
- 60 files changed, 1476 insertions(+), 83 deletions(-)
+ .../services/fan_out_on_write_service_spec.rb |  82 ++++++++
+ streaming/index.js                            |  43 ++++-
+ 59 files changed, 1444 insertions(+), 84 deletions(-)
  create mode 100644 app/controllers/admin/bubble_domains_controller.rb
  create mode 100644 app/controllers/api/v1/instances/bubble_domains_controller.rb
  create mode 100644 app/javascript/flavours/glitch/features/bubble_timeline/components/column_settings.jsx
@@ -289,19 +288,19 @@ index 0f2023c420..86a11838dd 100644
   * @param {Object} options
   * @param {boolean} [options.onlyMedia]
 diff --git a/app/javascript/flavours/glitch/actions/timelines.js b/app/javascript/flavours/glitch/actions/timelines.js
-index 201c864712..2bc31e2b77 100644
+index bc5577163d..776a594d0b 100644
 --- a/app/javascript/flavours/glitch/actions/timelines.js
 +++ b/app/javascript/flavours/glitch/actions/timelines.js
-@@ -168,6 +168,7 @@ export function fillTimelineGaps(timelineId, path, params = {}) {
- export const expandHomeTimeline            = ({ maxId } = {}) => expandTimeline('home', '/api/v1/timelines/home', { max_id: maxId, exclude_direct: isRedesignEnabled() });
+@@ -167,6 +167,7 @@ export function fillTimelineGaps(timelineId, path, params = {}) {
+ export const expandHomeTimeline            = ({ maxId } = {}) => expandTimeline('home', '/api/v1/timelines/home', { max_id: maxId, exclude_direct: true });
  export const expandPublicTimeline          = ({ maxId, onlyMedia, onlyRemote, allowLocalOnly } = {}) => expandTimeline(`public${onlyRemote ? ':remote' : (allowLocalOnly ? ':allow_local_only' : '')}${onlyMedia ? ':media' : ''}`, '/api/v1/timelines/public', { remote: !!onlyRemote, allow_local_only: !!allowLocalOnly, max_id: maxId, only_media: !!onlyMedia });
  export const expandCommunityTimeline       = ({ maxId, onlyMedia } = {}) => expandTimeline(`community${onlyMedia ? ':media' : ''}`, '/api/v1/timelines/public', { local: true, max_id: maxId, only_media: !!onlyMedia });
 +export const expandBubbleTimeline          = ({ maxId, onlyMedia } = {}) => expandTimeline(`bubble${onlyMedia ? ':media' : ''}`, '/api/v1/timelines/public', { bubble: true, max_id: maxId, only_media: !!onlyMedia });
  export const expandDirectTimeline          = ({ maxId } = {}) => expandTimeline('direct', '/api/v1/timelines/direct', { max_id: maxId });
  export const expandAccountTimeline         = (accountId, { maxId, withReplies, tagged } = {}) => expandTimeline(`account:${accountId}${withReplies ? ':with_replies' : ''}${tagged ? `:${tagged}` : ''}`, `/api/v1/accounts/${accountId}/statuses`, { exclude_replies: !withReplies, exclude_reblogs: withReplies, tagged, max_id: maxId });
  export const expandAccountFeaturedTimeline = (accountId, { tagged } = {}) => expandTimeline(`account:${accountId}:pinned`, `/api/v1/accounts/${accountId}/statuses`, { pinned: true, tagged });
-@@ -187,6 +188,7 @@ export const expandHashtagTimeline         = (hashtag, { maxId, tags, local } =
- export const fillHomeTimelineGaps      = () => fillTimelineGaps('home', '/api/v1/timelines/home', {});
+@@ -186,6 +187,7 @@ export const expandHashtagTimeline         = (hashtag, { maxId, tags, local } =
+ export const fillHomeTimelineGaps      = () => fillTimelineGaps('home', '/api/v1/timelines/home', { exclude_direct: true });
  export const fillPublicTimelineGaps    = ({ onlyMedia, onlyRemote, allowLocalOnly } = {}) => fillTimelineGaps(`public${onlyRemote ? ':remote' : (allowLocalOnly ? ':allow_local_only' : '')}${onlyMedia ? ':media' : ''}`, '/api/v1/timelines/public', { remote: !!onlyRemote, only_media: !!onlyMedia, allow_local_only: !!allowLocalOnly });
  export const fillCommunityTimelineGaps = ({ onlyMedia } = {}) => fillTimelineGaps(`community${onlyMedia ? ':media' : ''}`, '/api/v1/timelines/public', { local: true, only_media: !!onlyMedia });
 +export const fillBubbleTimelineGaps    = ({ onlyMedia } = {}) => fillTimelineGaps(`bubble${onlyMedia ? ':media' : ''}`, '/api/v1/timelines/public', { bubble: true, only_media: !!onlyMedia });
@@ -320,7 +319,7 @@ index aecf27c613..100a78fa89 100644
 +export const apiGetBubbleDomains = () =>
 +  apiRequestGet<string[]>('v1/instance/bubble_domains');
 diff --git a/app/javascript/flavours/glitch/features/about/index.jsx b/app/javascript/flavours/glitch/features/about/index.jsx
-index 8954abd901..b263b53c41 100644
+index 784e4642a9..eba8cd3742 100644
 --- a/app/javascript/flavours/glitch/features/about/index.jsx
 +++ b/app/javascript/flavours/glitch/features/about/index.jsx
 @@ -12,7 +12,7 @@ import { connect } from 'react-redux';
@@ -331,8 +330,8 @@ index 8954abd901..b263b53c41 100644
 +import { fetchServer, fetchExtendedDescription, fetchDomainBlocks, fetchBubbleDomains  } from 'flavours/glitch/actions/server';
  import { Account } from 'flavours/glitch/components/account';
  import { Column } from '@/flavours/glitch/components/column';
- import { NavigationFocusTarget } from 'flavours/glitch/components/navigation_focus_target';
-@@ -32,6 +32,7 @@ import classes from './styles.module.scss';
+ import { ServerHeroImage } from 'flavours/glitch/components/server_hero_image';
+@@ -30,6 +30,7 @@ import classes from './styles.module.scss';
  const messages = defineMessages({
    title: { id: 'column.about', defaultMessage: 'About' },
    blocks: { id: 'about.blocks', defaultMessage: 'Moderated servers' },
@@ -340,7 +339,7 @@ index 8954abd901..b263b53c41 100644
    silenced: { id: 'about.domain_blocks.silenced.title', defaultMessage: 'Limited' },
    silencedExplanation: { id: 'about.domain_blocks.silenced.explanation', defaultMessage: 'You will generally not see profiles and content from this server, unless you explicitly look it up or opt into it by following.' },
    suspended: { id: 'about.domain_blocks.suspended.title', defaultMessage: 'Suspended' },
-@@ -55,6 +56,7 @@ const mapStateToProps = state => ({
+@@ -53,6 +54,7 @@ const mapStateToProps = state => ({
    locale: state.getIn(['meta', 'locale']),
    extendedDescription: state.server.extendedDescription,
    domainBlocks: state.server.domainBlocks,
@@ -348,7 +347,7 @@ index 8954abd901..b263b53c41 100644
  });
  
  class About extends PureComponent {
-@@ -68,6 +70,11 @@ class About extends PureComponent {
+@@ -66,6 +68,11 @@ class About extends PureComponent {
        isAvailable: PropTypes.bool,
        items: ImmutablePropTypes.list,
      }),
@@ -360,7 +359,7 @@ index 8954abd901..b263b53c41 100644
      dispatch: PropTypes.func.isRequired,
      intl: PropTypes.object.isRequired,
      multiColumn: PropTypes.bool,
-@@ -84,8 +91,13 @@ class About extends PureComponent {
+@@ -82,8 +89,13 @@ class About extends PureComponent {
      dispatch(fetchDomainBlocks());
    };
  
@@ -375,7 +374,7 @@ index 8954abd901..b263b53c41 100644
      const isLoading = server.isLoading;
  
      return (
-@@ -153,6 +165,28 @@ class About extends PureComponent {
+@@ -148,6 +160,28 @@ class About extends PureComponent {
  
            <RulesSection />
  
@@ -572,10 +571,10 @@ index 0000000000..95e589df8d
 +export default connect(mapStateToProps, mapDispatchToProps)(ColumnSettings);
 diff --git a/app/javascript/flavours/glitch/features/bubble_timeline/index.jsx b/app/javascript/flavours/glitch/features/bubble_timeline/index.jsx
 new file mode 100644
-index 0000000000..82b28c7cb9
+index 0000000000..f7b9e97594
 --- /dev/null
 +++ b/app/javascript/flavours/glitch/features/bubble_timeline/index.jsx
-@@ -0,0 +1,201 @@
+@@ -0,0 +1,179 @@
 +import PropTypes from 'prop-types';
 +import { PureComponent } from 'react';
 +
@@ -586,9 +585,7 @@ index 0000000000..82b28c7cb9
 +import { connect } from 'react-redux';
 +
 +import { injectIntl } from '@/flavours/glitch/components/intl';
-+import BubbleChartIcon from '@/material-icons/400-24px/bubble_chart.svg?react';
 +import { Column } from '@/flavours/glitch/components/column';
-+import { ColumnHeader as LegacyColumnHeader } from '@/flavours/glitch/components/column/header';
 +import { DismissableBanner } from 'flavours/glitch/components/dismissable_banner';
 +import { identityContextPropShape, withIdentity } from 'flavours/glitch/identity_context';
 +import { domain, bubbleLiveFeedAccess } from 'flavours/glitch/initial_state';
@@ -599,8 +596,6 @@ index 0000000000..82b28c7cb9
 +import { expandBubbleTimeline } from '../../actions/timelines';
 +import StatusListContainer from '../ui/containers/status_list_container';
 +
-+import ColumnSettingsContainer from './containers/column_settings_container';
-+import { isRedesignEnabled } from '@/flavours/glitch/utils/environment';
 +import { ColumnHeader, ColumnSettingsMenu } from '@/flavours/glitch/components/column_header';
 +import { FeedColumnSettings } from './components/feed_column_settings';
 +import { MultiColumnMenuItems } from '@/flavours/glitch/components/column_header/multicolumn_settings';
@@ -715,45 +710,27 @@ index 0000000000..82b28c7cb9
 +      />
 +    );
 +
-+    const title = intl.formatMessage(isRedesignEnabled() ? messages.title_redesign : messages.title)
++    const title = intl.formatMessage(messages.title_redesign);
 +
 +    return (
 +      <Column bindToDocument={!multiColumn} label={title}>
-+        {isRedesignEnabled() ? (
-+          <ColumnHeader
-+            title={title}
-+            withUnreadMarker={hasUnread}
-+            extraButtons={
-+              <ColumnSettingsMenu
-+                labelPrefix={title}
-+              >
-+                <FeedColumnSettings columnId={columnId} />
-+                {multiColumn && (
-+                  <MultiColumnMenuItems
-+                    withDivider
-+                    pinned={pinned}
-+                    onPin={this.handlePin}
-+                    onMove={this.handleMove}
-+                  />
-+                )}
-+              </ColumnSettingsMenu>
-+            }
-+          />
-+        ) : (
-+          <LegacyColumnHeader
-+            icon='bubble'
-+            iconComponent={BubbleChartIcon}
-+            active={hasUnread}
-+            title={title}
-+            onPin={this.handlePin}
-+            onMove={this.handleMove}
-+            pinned={pinned}
-+            multiColumn={multiColumn}
-+            scrollTopOnClick
-+          >
-+            <ColumnSettingsContainer columnId={columnId} />
-+          </LegacyColumnHeader>
-+        )}
++        <ColumnHeader
++          title={title}
++          withUnreadMarker={hasUnread}
++          extraButtons={
++            <ColumnSettingsMenu labelPrefix={title}>
++              <FeedColumnSettings columnId={columnId} />
++              {multiColumn && (
++                <MultiColumnMenuItems
++                  withDivider
++                  pinned={pinned}
++                  onPin={this.handlePin}
++                  onMove={this.handleMove}
++                />
++              )}
++            </ColumnSettingsMenu>
++          }
++        />
 +
 +        <StatusListContainer
 +          prepend={<DismissableBanner id='bubble_timeline'><FormattedMessage id='dismissable_banner.bubble_timeline' defaultMessage='These are the most recent public posts from people on the fediverse whose accounts are on other servers selected by {domain}.' values={{ domain }} /></DismissableBanner>}
@@ -777,51 +754,11 @@ index 0000000000..82b28c7cb9
 +}
 +
 +export default withIdentity(connect(mapStateToProps)(injectIntl(BubbleTimeline)));
-diff --git a/app/javascript/flavours/glitch/features/compose/index.tsx b/app/javascript/flavours/glitch/features/compose/index.tsx
-index c1a7186800..f0c92c80d1 100644
---- a/app/javascript/flavours/glitch/features/compose/index.tsx
-+++ b/app/javascript/flavours/glitch/features/compose/index.tsx
-@@ -14,6 +14,7 @@ import { ColumnHeader } from '@/flavours/glitch/components/column_header';
- import { LoadingIndicator } from '@/flavours/glitch/components/loading_indicator';
- import { isRedesignEnabled } from '@/flavours/glitch/utils/environment';
- import elephantUIPlane from '@/images/elephant_ui_plane.svg';
-+import BubbleChartIcon from '@/material-icons/400-24px/bubble_chart.svg?react';
- import EditIcon from '@/material-icons/400-24px/edit_square.svg?react';
- import PeopleIcon from '@/material-icons/400-24px/group.svg?react';
- import HomeIcon from '@/material-icons/400-24px/home-fill.svg?react';
-@@ -41,6 +42,10 @@ const messages = defineMessages({
-     id: 'navigation_bar.live_feed_public',
-     defaultMessage: 'Live feed (public)',
-   },
-+  live_feed_bubble: {
-+    id: 'navigation_bar.live_feed_bubble',
-+    defaultMessage: 'Live feed (bubble)',
-+  },
-   live_feed_local: {
-     id: 'navigation_bar.live_feed_local',
-     defaultMessage: 'Live feed (local)',
-@@ -181,6 +186,16 @@ const Compose: React.FC<{ multiColumn: boolean }> = ({ multiColumn }) => {
-               <Icon id='users' icon={PeopleIcon} />
-             </Link>
-           )}
-+          {!columns.some((column) => column.get('id') === 'BUBBLE') && (
-+            <Link
-+              to='/public/bubble'
-+              className='drawer__tab'
-+              title={intl.formatMessage(messages.live_feed_bubble)}
-+              aria-label={intl.formatMessage(messages.live_feed_bubble)}
-+            >
-+              <Icon id='users' icon={BubbleChartIcon} />
-+            </Link>
-+          )}
-           {!columns.some((column) => column.get('id') === 'PUBLIC') && (
-             <Link
-               to='/public'
 diff --git a/app/javascript/flavours/glitch/features/firehose/index.jsx b/app/javascript/flavours/glitch/features/firehose/index.jsx
-index bff57892db..ab87d13981 100644
+index bff586b598..15d4597604 100644
 --- a/app/javascript/flavours/glitch/features/firehose/index.jsx
 +++ b/app/javascript/flavours/glitch/features/firehose/index.jsx
-@@ -10,13 +10,13 @@ import { useIdentity } from '@/flavours/glitch/identity_context';
+@@ -10,12 +10,12 @@ import { useIdentity } from '@/flavours/glitch/identity_context';
  import PublicIcon from '@/material-icons/400-24px/public.svg?react';
  import { addColumn } from 'flavours/glitch/actions/columns';
  import { changeSetting } from 'flavours/glitch/actions/settings';
@@ -830,7 +767,6 @@ index bff57892db..ab87d13981 100644
 +import { connectPublicStream, connectCommunityStream, connectBubbleStream } from 'flavours/glitch/actions/streaming';
 +import { expandPublicTimeline, expandCommunityTimeline, expandBubbleTimeline } from 'flavours/glitch/actions/timelines';
  import { Column } from '@/flavours/glitch/components/column';
- import { ColumnHeader as LegacyColumnHeader } from '@/flavours/glitch/components/column/header';
  import { DismissableBanner } from 'flavours/glitch/components/dismissable_banner';
  import SettingText from 'flavours/glitch/components/setting_text';
 -import { localLiveFeedAccess, remoteLiveFeedAccess, domain } from 'flavours/glitch/initial_state';
@@ -838,7 +774,7 @@ index bff57892db..ab87d13981 100644
  import { canViewFeed } from 'flavours/glitch/permissions';
  import { useAppDispatch, useAppSelector } from 'flavours/glitch/store';
  
-@@ -106,6 +106,9 @@ const Firehose = ({ feedType, multiColumn }) => {
+@@ -96,6 +96,9 @@ const Firehose = ({ feedType, multiColumn }) => {
        case 'public':
          dispatch(addColumn('PUBLIC', { other: { onlyMedia, allowLocalOnly }, regex: { body: regex }  }));
          break;
@@ -848,7 +784,7 @@ index bff57892db..ab87d13981 100644
        case 'public:remote':
          dispatch(addColumn('REMOTE', { other: { onlyMedia, onlyRemote: true }, regex: { body: regex }  }));
          break;
-@@ -120,6 +123,9 @@ const Firehose = ({ feedType, multiColumn }) => {
+@@ -110,6 +113,9 @@ const Firehose = ({ feedType, multiColumn }) => {
        case 'community':
          dispatch(expandCommunityTimeline({ maxId, onlyMedia }));
          break;
@@ -858,7 +794,7 @@ index bff57892db..ab87d13981 100644
        case 'public':
          dispatch(expandPublicTimeline({ maxId, onlyMedia, allowLocalOnly }));
          break;
-@@ -141,6 +147,12 @@ const Firehose = ({ feedType, multiColumn }) => {
+@@ -131,6 +137,12 @@ const Firehose = ({ feedType, multiColumn }) => {
          disconnect = dispatch(connectCommunityStream({ onlyMedia }));
        }
        break;
@@ -871,7 +807,7 @@ index bff57892db..ab87d13981 100644
      case 'public':
        dispatch(expandPublicTimeline({ onlyMedia, allowLocalOnly }));
        if (signedIn) {
-@@ -158,37 +170,60 @@ const Firehose = ({ feedType, multiColumn }) => {
+@@ -148,37 +160,60 @@ const Firehose = ({ feedType, multiColumn }) => {
      return () => disconnect?.();
    }, [dispatch, signedIn, feedType, onlyMedia, allowLocalOnly]);
  
@@ -958,46 +894,28 @@ index bff57892db..ab87d13981 100644
  
    const disabledTimelineMessage = (
      <FormattedMessage
-@@ -198,10 +233,12 @@ const Firehose = ({ feedType, multiColumn }) => {
+@@ -188,9 +223,11 @@ const Firehose = ({ feedType, multiColumn }) => {
    );
  
    const canViewLocalFeed = canViewFeed(signedIn, permissions, localLiveFeedAccess);
 +  const canViewBubbleFeed = canViewFeed(signedIn, permissions, bubbleLiveFeedAccess);
    const canViewRemoteFeed = canViewFeed(signedIn, permissions, remoteLiveFeedAccess);
  
-   let title;
--  if (canViewLocalFeed && canViewRemoteFeed) {
-+
-+  if ((canViewLocalFeed + canViewBubbleFeed + canViewRemoteFeed) > 1) {
-     title = messages.title;
-   } else if (canViewLocalFeed) {
-     title = messages.title_local;
-@@ -210,7 +247,7 @@ const Firehose = ({ feedType, multiColumn }) => {
-   }
+-  const canOnlyViewSingleFeed = canViewLocalFeed !== canViewRemoteFeed;
++  const canOnlyViewSingleFeed =
++    canViewLocalFeed + canViewBubbleFeed + canViewRemoteFeed === 1;
  
-   if (isRedesignEnabled()) {
--    const canOnlyViewSingleFeed = canViewLocalFeed !== canViewRemoteFeed;
-+    const canOnlyViewSingleFeed = (canViewLocalFeed + canViewBubbleFeed + canViewRemoteFeed) === 1;
+   const title = canOnlyViewSingleFeed
+     ? intl.formatMessage(messages.title_singular_redesign)
+@@ -213,19 +250,31 @@ const Firehose = ({ feedType, multiColumn }) => {
+       />
  
-     title = canOnlyViewSingleFeed
-       ? intl.formatMessage(messages.title_singular_redesign)
-@@ -244,19 +281,31 @@ const Firehose = ({ feedType, multiColumn }) => {
-         </LegacyColumnHeader>
-       )}
  
 -      {(canViewFeed(signedIn, permissions, localLiveFeedAccess) && canViewFeed(signedIn, permissions, remoteLiveFeedAccess)) && (
 +      {((canViewFeed(signedIn, permissions, localLiveFeedAccess) + canViewFeed(signedIn, permissions, bubbleLiveFeedAccess) + canViewFeed(signedIn, permissions, remoteLiveFeedAccess)) > 1) && (
          <div className='account__section-headline'>
 -          <NavLink exact to='/public/local'>
 -            <FormattedMessage tagName='div' id='firehose.local' defaultMessage='This server' />
--          </NavLink>
--
--          <NavLink exact to='/public/remote'>
--            <FormattedMessage tagName='div' id='firehose.remote' defaultMessage='Other servers' />
--          </NavLink>
--
--          <NavLink exact to='/public'>
--            <FormattedMessage tagName='div' id='firehose.all' defaultMessage='All' />
 -          </NavLink>
 +          {(signedIn || localLiveFeedAccess === 'public') && (
 +            <NavLink exact to='/public/local'>
@@ -1010,13 +928,19 @@ index bff57892db..ab87d13981 100644
 +              <FormattedMessage tagName='div' id='firehose.bubble' defaultMessage='Bubble servers' />
 +            </NavLink>
 +          )}
-+
+ 
+-          <NavLink exact to='/public/remote'>
+-            <FormattedMessage tagName='div' id='firehose.remote' defaultMessage='Other servers' />
+-          </NavLink>
 +          {(signedIn || remoteLiveFeedAccess === 'public') && (
 +            <NavLink exact to='/public/remote'>
 +              <FormattedMessage tagName='div' id='firehose.remote' defaultMessage='Other servers' />
 +            </NavLink>
 +          )}
-+
+ 
+-          <NavLink exact to='/public'>
+-            <FormattedMessage tagName='div' id='firehose.all' defaultMessage='All' />
+-          </NavLink>
 +          {(signedIn || (localLiveFeedAccess === 'public' && bubbleLiveFeedAccess === 'public' && remoteLiveFeedAccess === 'public')) && (
 +            <NavLink exact to='/public'>
 +              <FormattedMessage tagName='div' id='firehose.all' defaultMessage='All' />
@@ -1026,55 +950,72 @@ index bff57892db..ab87d13981 100644
        )}
  
 diff --git a/app/javascript/flavours/glitch/features/hashtag_timeline/index.jsx b/app/javascript/flavours/glitch/features/hashtag_timeline/index.jsx
-index 5be86ba4c2..32a5291727 100644
+index 779f205bac..b7fd6c419b 100644
 --- a/app/javascript/flavours/glitch/features/hashtag_timeline/index.jsx
 +++ b/app/javascript/flavours/glitch/features/hashtag_timeline/index.jsx
-@@ -46,7 +46,9 @@ class HashtagTimeline extends PureComponent {
+@@ -41,9 +41,9 @@ class HashtagTimeline extends PureComponent {
      columnId: PropTypes.string,
      dispatch: PropTypes.func.isRequired,
      hasUnread: PropTypes.bool,
-+    hasFeedAccess: PropTypes.bool,
+-    local: PropTypes.bool,
+     hasFeedAccess: PropTypes.bool,
      multiColumn: PropTypes.bool,
 +    local: PropTypes.bool,
    };
  
    handlePin = () => {
-diff --git a/app/javascript/flavours/glitch/features/navigation_panel/index.tsx b/app/javascript/flavours/glitch/features/navigation_panel/index.tsx
-index f4bc926bd7..8071aaa79b 100644
---- a/app/javascript/flavours/glitch/features/navigation_panel/index.tsx
-+++ b/app/javascript/flavours/glitch/features/navigation_panel/index.tsx
-@@ -48,6 +48,7 @@ import { useBreakpoint } from 'flavours/glitch/features/ui/hooks/useBreakpoint';
- import { useIdentity } from 'flavours/glitch/identity_context';
+diff --git a/app/javascript/flavours/glitch/features/navigation_panel/hooks.tsx b/app/javascript/flavours/glitch/features/navigation_panel/hooks.tsx
+index 3e07d597c5..33bb9219c7 100644
+--- a/app/javascript/flavours/glitch/features/navigation_panel/hooks.tsx
++++ b/app/javascript/flavours/glitch/features/navigation_panel/hooks.tsx
+@@ -9,6 +9,7 @@ import { fetchLists } from '@/flavours/glitch/actions/lists';
+ import { fetchFollowedHashtags } from '@/flavours/glitch/actions/tags_typed';
+ import { useIdentity } from '@/flavours/glitch/identity_context';
  import {
-   localLiveFeedAccess,
 +  bubbleLiveFeedAccess,
+   localLiveFeedAccess,
    remoteLiveFeedAccess,
-   trendsEnabled,
-   me,
-@@ -324,6 +325,7 @@ export const NavigationPanel: React.FC<{ multiColumn?: boolean }> = ({
-         )}
+ } from '@/flavours/glitch/initial_state';
+@@ -98,20 +99,31 @@ export function usePublicFeedsLink() {
+     permissions,
+     localLiveFeedAccess,
+   );
++  const canViewBubbleFeed = canViewFeed(
++    signedIn,
++    permissions,
++    bubbleLiveFeedAccess,
++  );
+   const canViewRemoteFeed = canViewFeed(
+     signedIn,
+     permissions,
+     remoteLiveFeedAccess,
+   );
  
-         {(canViewFeed(signedIn, permissions, localLiveFeedAccess) ||
-+          canViewFeed(signedIn, permissions, bubbleLiveFeedAccess) ||
-           canViewFeed(signedIn, permissions, remoteLiveFeedAccess)) && (
-           <li>
-             <ColumnLink
-@@ -331,7 +333,9 @@ export const NavigationPanel: React.FC<{ multiColumn?: boolean }> = ({
-               to={
-                 canViewFeed(signedIn, permissions, localLiveFeedAccess)
-                   ? '/public/local'
--                  : '/public/remote'
-+                  : canViewFeed(signedIn, permissions, bubbleLiveFeedAccess)
-+                    ? '/public/bubble'
-+                    : '/public/remote'
-               }
-               icon='globe'
-               iconComponent={PublicIcon}
+-  if (!canViewLocalFeed && !canViewRemoteFeed) {
++  if (!canViewLocalFeed && !canViewBubbleFeed && !canViewRemoteFeed) {
+     return null;
+   }
+ 
+-  const canViewOnlyOneFeed = canViewLocalFeed !== canViewRemoteFeed;
++  const canViewOnlyOneFeed =
++    [canViewLocalFeed, canViewBubbleFeed, canViewRemoteFeed].filter(Boolean)
++      .length === 1;
+ 
+   return {
+-    link: canViewLocalFeed ? '/public/local' : '/public/remote',
++    link: canViewLocalFeed
++      ? '/public/local'
++      : canViewBubbleFeed
++        ? '/public/bubble'
++        : '/public/remote',
+     icon: FediIcon,
+     isActive: isFediverseFeedsLinkActive,
+     label: canViewOnlyOneFeed ? (
 diff --git a/app/javascript/flavours/glitch/features/ui/components/columns_area/multi_column_content.tsx b/app/javascript/flavours/glitch/features/ui/components/columns_area/multi_column_content.tsx
-index d2f2480576..3363c27f80 100644
+index 6248bd9587..c39619b8df 100644
 --- a/app/javascript/flavours/glitch/features/ui/components/columns_area/multi_column_content.tsx
 +++ b/app/javascript/flavours/glitch/features/ui/components/columns_area/multi_column_content.tsx
-@@ -11,6 +11,7 @@ import {
+@@ -13,6 +13,7 @@ import {
    Notifications,
    HomeTimeline,
    CommunityTimeline,
@@ -1082,7 +1023,7 @@ index d2f2480576..3363c27f80 100644
    PublicTimeline,
    HashtagTimeline,
    DirectTimeline,
-@@ -31,6 +32,7 @@ const componentMap = {
+@@ -33,6 +34,7 @@ const componentMap = {
    PUBLIC: PublicTimeline,
    REMOTE: PublicTimeline,
    COMMUNITY: CommunityTimeline,
@@ -1091,10 +1032,10 @@ index d2f2480576..3363c27f80 100644
    DIRECT: DirectTimeline,
    FAVOURITES: FavouritedStatuses,
 diff --git a/app/javascript/flavours/glitch/features/ui/index.jsx b/app/javascript/flavours/glitch/features/ui/index.jsx
-index 5f1b960eb5..bbf52d8f5e 100644
+index a2508b5209..d729ab6d08 100644
 --- a/app/javascript/flavours/glitch/features/ui/index.jsx
 +++ b/app/javascript/flavours/glitch/features/ui/index.jsx
-@@ -55,6 +55,7 @@ import {
+@@ -52,6 +52,7 @@ import {
    HomeTimeline,
    Followers,
    Following,
@@ -1102,7 +1043,7 @@ index 5f1b960eb5..bbf52d8f5e 100644
    Reblogs,
    Favourites,
    DirectTimeline,
-@@ -232,6 +233,7 @@ class SwitchingColumnsArea extends PureComponent {
+@@ -222,6 +223,7 @@ class SwitchingColumnsArea extends PureComponent {
              <Redirect from='/timelines/public/local' to={redirectWithoutFocusing('/public/local')} exact />
              <WrappedRoute path='/public' exact component={Firehose} componentParams={{ feedType: 'public' }} content={children} />
              <WrappedRoute path='/public/local' exact component={Firehose} componentParams={{ feedType: 'community' }} content={children} />
@@ -1110,7 +1051,7 @@ index 5f1b960eb5..bbf52d8f5e 100644
              <WrappedRoute path='/public/remote' exact component={Firehose} componentParams={{ feedType: 'public:remote' }} content={children} />
              <WrappedRoute path={['/conversations', '/timelines/direct']} component={DirectTimeline} content={children} />
              <WrappedRoute path='/tags/:id' component={HashtagTimeline} content={children} />
-@@ -268,6 +270,7 @@ class SwitchingColumnsArea extends PureComponent {
+@@ -258,6 +260,7 @@ class SwitchingColumnsArea extends PureComponent {
              <WrappedRoute path={['/accounts/:id/following', '/users/:acct/following', '/@:acct/following']} component={Following} content={children} />
              <WrappedRoute path={['/@:acct/media', '/accounts/:id/media']} component={AccountGallery} content={children} />
              <WrappedRoute path='/@:acct/:statusId' exact component={Status} content={children} />
@@ -1177,14 +1118,15 @@ index 3c5ca90e5f..105935a1e7 100644
 +  });
  });
 diff --git a/app/javascript/mastodon/features/hashtag_timeline/index.jsx b/app/javascript/mastodon/features/hashtag_timeline/index.jsx
-index b967fc89c9..0f53e2ff6d 100644
+index 621a0572f8..f07068a80e 100644
 --- a/app/javascript/mastodon/features/hashtag_timeline/index.jsx
 +++ b/app/javascript/mastodon/features/hashtag_timeline/index.jsx
-@@ -46,7 +46,9 @@ class HashtagTimeline extends PureComponent {
+@@ -41,9 +41,9 @@ class HashtagTimeline extends PureComponent {
      columnId: PropTypes.string,
      dispatch: PropTypes.func.isRequired,
      hasUnread: PropTypes.bool,
-+    hasFeedAccess: PropTypes.bool,
+-    local: PropTypes.bool,
+     hasFeedAccess: PropTypes.bool,
      multiColumn: PropTypes.bool,
 +    local: PropTypes.bool,
    };
@@ -1199,10 +1141,10 @@ index 0000000000..6a5b486862
 +<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M580-120q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-80q17 0 28.5-11.5T620-240q0-17-11.5-28.5T580-280q-17 0-28.5 11.5T540-240q0 17 11.5 28.5T580-200Zm80-200q-92 0-156-64t-64-156q0-92 64-156t156-64q92 0 156 64t64 156q0 92-64 156t-156 64Zm0-80q59 0 99.5-40.5T800-620q0-59-40.5-99.5T660-760q-59 0-99.5 40.5T520-620q0 59 40.5 99.5T660-480ZM280-240q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47Zm0-80q33 0 56.5-23.5T360-400q0-33-23.5-56.5T280-480q-33 0-56.5 23.5T200-400q0 33 23.5 56.5T280-320Zm300 80Zm80-380ZM280-400Z"/></svg>
 \ No newline at end of file
 diff --git a/app/models/account.rb b/app/models/account.rb
-index ab4d893a13..e099904c8f 100644
+index 410cbf1c6c..d5aa4d481a 100644
 --- a/app/models/account.rb
 +++ b/app/models/account.rb
-@@ -162,7 +162,13 @@ class Account < ApplicationRecord
+@@ -171,7 +171,13 @@ class Account < ApplicationRecord
    scope :by_recent_activity, -> { left_joins(:user, :account_stat).order(coalesced_activity_timestamps.desc).order(id: :desc) }
    scope :by_domain_and_subdomains, ->(domain) { where(domain: Instance.by_domain_and_subdomains(domain).select(:domain)) }
    scope :not_excluded_by_account, ->(account) { where.not(id: account.excluded_from_timeline_account_ids) }
@@ -1265,7 +1207,7 @@ index 0000000000..81dbbd10b3
 +  end
 +end
 diff --git a/app/models/form/admin_settings.rb b/app/models/form/admin_settings.rb
-index b279e40e98..241748b009 100644
+index 82d8eb0ad3..98bd075b60 100644
 --- a/app/models/form/admin_settings.rb
 +++ b/app/models/form/admin_settings.rb
 @@ -27,13 +27,16 @@ class Form::AdminSettings
@@ -1302,7 +1244,7 @@ index b279e40e98..241748b009 100644
      remote_topic_feed_access
      landing_page
      wrapstodon
-@@ -73,8 +80,10 @@ class Form::AdminSettings
+@@ -77,8 +84,10 @@ class Form::AdminSettings
      preview_sensitive_media
      profile_directory
      hide_followers_count
@@ -1315,7 +1257,7 @@ index b279e40e98..241748b009 100644
      trends
      trendable_by_default
      trending_status_cw
-@@ -105,6 +114,7 @@ class Form::AdminSettings
+@@ -111,6 +120,7 @@ class Form::AdminSettings
  
    DESCRIPTION_LIMIT = 200
    DOMAIN_BLOCK_AUDIENCES = %w(disabled users all).freeze
@@ -1323,7 +1265,7 @@ index b279e40e98..241748b009 100644
    REGISTRATION_MODES = %w(open approved none).freeze
    FEED_ACCESS_MODES = %w(public authenticated disabled).freeze
    ALTERNATE_FEED_ACCESS_MODES = %w(public authenticated).freeze
-@@ -119,14 +129,18 @@ class Form::AdminSettings
+@@ -125,14 +135,18 @@ class Form::AdminSettings
    validates :bootstrap_timeline_accounts, existing_username: { multiple: true }, if: -> { defined?(@bootstrap_timeline_accounts) }
    validates :show_domain_blocks, inclusion: { in: DOMAIN_BLOCK_AUDIENCES }, if: -> { defined?(@show_domain_blocks) }
    validates :show_domain_blocks_rationale, inclusion: { in: DOMAIN_BLOCK_AUDIENCES }, if: -> { defined?(@show_domain_blocks_rationale) }
@@ -1442,7 +1384,7 @@ index a4b2919ef8..00ad3ce215 100644
    end
  end
 diff --git a/app/models/tag_feed.rb b/app/models/tag_feed.rb
-index f9ed437994..a837dce9ea 100644
+index 0c6d09c3ea..b76dafc43f 100644
 --- a/app/models/tag_feed.rb
 +++ b/app/models/tag_feed.rb
 @@ -10,6 +10,7 @@ class TagFeed < PublicFeed
@@ -1453,15 +1395,15 @@ index f9ed437994..a837dce9ea 100644
    # @option [Boolean] :remote
    # @option [Boolean] :only_media
    def initialize(tag, account, options = {})
-@@ -32,6 +33,7 @@ class TagFeed < PublicFeed
-     scope.merge!(tagged_with_all_scope)
+@@ -33,6 +34,7 @@ class TagFeed < PublicFeed
      scope.merge!(tagged_with_none_scope)
+     scope.merge!(tagged_with_cursor_scope(max_id, since_id, min_id))
      scope.merge!(local_only_scope) if local_only?
 +    scope.merge!(bubble_only_scope) if bubble_only?
      scope.merge!(remote_only_scope) if remote_only?
      scope.merge!(account_filters_scope) if account?
      scope.merge!(media_only_scope) if media_only?
-@@ -45,6 +47,10 @@ class TagFeed < PublicFeed
+@@ -46,6 +48,10 @@ class TagFeed < PublicFeed
      Setting.local_topic_feed_access
    end
  
@@ -1697,10 +1639,10 @@ index 376c8faea9..1d4cefc188 100644
        = f.input :remote_topic_feed_access,
                  collection: f.object.class::FEED_ACCESS_MODES,
 diff --git a/config/locales/en.yml b/config/locales/en.yml
-index e40baa3de7..b69f5578dc 100644
+index 0d6acfe2dd..54e8215968 100644
 --- a/config/locales/en.yml
 +++ b/config/locales/en.yml
-@@ -382,6 +382,16 @@ en:
+@@ -407,6 +407,16 @@ en:
        unpublish: Unpublish
        unpublished_msg: Announcement successfully unpublished!
        updated_msg: Announcement successfully updated!
@@ -1717,7 +1659,7 @@ index e40baa3de7..b69f5578dc 100644
      collections:
        accounts: Accounts
        back_to_account: Back to account page
-@@ -1034,6 +1044,10 @@ en:
+@@ -1287,6 +1297,10 @@ en:
            local_feed: Local live feed
            overview: Overview
            trends: Trending
@@ -1728,7 +1670,7 @@ index e40baa3de7..b69f5578dc 100644
        registrations:
          moderation_recommandation: Please make sure you have an adequate and reactive moderation team before you open registrations to everyone!
          preamble: Control who can create an account on your server.
-@@ -1044,6 +1058,12 @@ en:
+@@ -1297,6 +1311,12 @@ en:
            none: Nobody can sign up
            open: Anyone can sign up
          warning_hint: We recommend using “Approval required for sign up” unless you are confident your moderation team can handle spam and malicious registrations in a timely fashion.
@@ -1741,7 +1683,7 @@ index e40baa3de7..b69f5578dc 100644
        security:
          authorized_fetch: Require authentication from federated servers
          authorized_fetch_hint: Decide when remote servers are required to authenticate when fetching content from this server.
-@@ -1417,6 +1437,7 @@ en:
+@@ -1641,6 +1661,7 @@ en:
    applications:
      created: Application successfully created
      destroyed: Application successfully deleted
@@ -1749,7 +1691,7 @@ index e40baa3de7..b69f5578dc 100644
      logout: Logout
      regenerate_token: Regenerate access token
      token_regenerated: Access token successfully regenerated
-@@ -1428,6 +1449,7 @@ en:
+@@ -1652,6 +1673,7 @@ en:
        help_html: If you have issues solving the CAPTCHA, you can get in touch with us through %{email} and we can assist you.
        hint_html: Just one more thing! We need to confirm you're a human (this is so we can keep the spam out!). Solve the CAPTCHA below and click "Continue".
        title: Security check
@@ -1758,10 +1700,10 @@ index e40baa3de7..b69f5578dc 100644
        awaiting_review: Your email address is confirmed! The %{domain} staff is now reviewing your registration. You will receive an email if they approve your account!
        awaiting_review_title: Your registration is being reviewed
 diff --git a/config/navigation.rb b/config/navigation.rb
-index 64ad99be06..a4202f7f5b 100644
+index eda79c088c..b51e6e34dd 100644
 --- a/config/navigation.rb
 +++ b/config/navigation.rb
-@@ -87,6 +87,7 @@ SimpleNavigation::Configuration.run do |navigation|
+@@ -89,6 +89,7 @@ SimpleNavigation::Configuration.run do |navigation|
        s.item :webhooks, safe_join([material_symbol('inbox'), t('admin.webhooks.title')]), admin_webhooks_path, highlights_on: %r{/admin/webhooks}, if: -> { current_user.can?(:manage_webhooks) }
        s.item :fasp, safe_join([material_symbol('extension'), t('admin.fasp.title')]), admin_fasp_providers_path, highlights_on: %r{/admin/fasp}, if: -> { current_user.can?(:manage_federation) } if Mastodon::Feature.fasp_enabled?
        s.item :relays, safe_join([material_symbol('captive_portal'), t('admin.relays.title')]), admin_relays_path, highlights_on: %r{/admin/relays}, if: -> { !limited_federation_mode? && current_user.can?(:manage_federation) }
@@ -1770,10 +1712,10 @@ index 64ad99be06..a4202f7f5b 100644
  
      n.item :sidekiq, safe_join([material_symbol('diamond'), 'Sidekiq']), sidekiq_path, link_html: { target: 'sidekiq' }, if: -> { current_user.can?(:view_devops) }
 diff --git a/config/routes/admin.rb b/config/routes/admin.rb
-index b3ff7dbbaf..5c1cc034fe 100644
+index 4ca9dfe1ee..85f40c9577 100644
 --- a/config/routes/admin.rb
 +++ b/config/routes/admin.rb
-@@ -102,6 +102,8 @@ namespace :admin do
+@@ -108,6 +108,8 @@ namespace :admin do
      end
    end
  
@@ -1783,7 +1725,7 @@ index b3ff7dbbaf..5c1cc034fe 100644
      member do
        post :clear_delivery_errors
 diff --git a/config/routes/web_app.rb b/config/routes/web_app.rb
-index 333efc434c..4aa7c75bfa 100644
+index bfb73a0bf7..39d3e3d7bc 100644
 --- a/config/routes/web_app.rb
 +++ b/config/routes/web_app.rb
 @@ -28,6 +28,7 @@
@@ -1795,7 +1737,7 @@ index 333efc434c..4aa7c75bfa 100644
    /publish
    /search
 diff --git a/config/settings.yml b/config/settings.yml
-index 4a6a51d71f..aa4c84e23a 100644
+index a5f9e8ce8e..6b6559055b 100644
 --- a/config/settings.yml
 +++ b/config/settings.yml
 @@ -13,8 +13,10 @@ defaults: &defaults
@@ -1808,8 +1750,8 @@ index 4a6a51d71f..aa4c84e23a 100644
 +  bubble_topic_feed_access: 'authenticated'
    remote_topic_feed_access: 'authenticated'
    show_staff_badge: true
-   preview_sensitive_media: false
-@@ -25,16 +27,20 @@ defaults: &defaults
+   postpone_confirmation_emails: false
+@@ -27,16 +29,20 @@ defaults: &defaults
    trends: true
    trendable_by_default: false
    trending_status_cw: true
@@ -1832,7 +1774,7 @@ index 4a6a51d71f..aa4c84e23a 100644
    outgoing_spoilers: ''
    require_invite_text: false
    backups_retention_period: 7
-@@ -44,6 +50,8 @@ defaults: &defaults
+@@ -46,6 +52,8 @@ defaults: &defaults
    opt_in_server_directory: false
    opt_in_server_recommendation: false
    wrapstodon: true
@@ -1911,10 +1853,10 @@ index 0000000000..79486c2ae0
 +  def down; end
 +end
 diff --git a/db/schema.rb b/db/schema.rb
-index 71449f6558..c5368db4e9 100644
+index 4b0848d956..40801524fb 100644
 --- a/db/schema.rb
 +++ b/db/schema.rb
-@@ -343,6 +343,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_25_094651) do
+@@ -358,6 +358,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_145826) do
      t.index ["status_id"], name: "index_bookmarks_on_status_id"
    end
  
@@ -1928,7 +1870,7 @@ index 71449f6558..c5368db4e9 100644
    create_table "bulk_import_rows", force: :cascade do |t|
      t.bigint "bulk_import_id", null: false
      t.datetime "created_at", null: false
-@@ -1237,10 +1244,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_25_094651) do
+@@ -1308,10 +1315,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_145826) do
      t.index ["status_id"], name: "index_status_pins_on_status_id"
    end
  
@@ -1952,7 +1894,7 @@ index 71449f6558..c5368db4e9 100644
      t.bigint "reblogs_count", default: 0, null: false
      t.bigint "replies_count", default: 0, null: false
      t.bigint "status_id", null: false
-@@ -1637,6 +1657,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_25_094651) do
+@@ -1715,6 +1735,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_145826) do
    add_foreign_key "status_edits", "statuses", on_delete: :cascade
    add_foreign_key "status_pins", "accounts", name: "fk_d4cb435b62", on_delete: :cascade
    add_foreign_key "status_pins", "statuses", on_delete: :cascade
@@ -2260,7 +2202,7 @@ index db422c67d4..1cfbaeecd9 100644
  
    describe '#get' do
 diff --git a/spec/models/tag_feed_spec.rb b/spec/models/tag_feed_spec.rb
-index c4abe079e6..0eba99870e 100644
+index 89171ce898..de688944c8 100644
 --- a/spec/models/tag_feed_spec.rb
 +++ b/spec/models/tag_feed_spec.rb
 @@ -6,6 +6,7 @@ RSpec.describe TagFeed do

@@ -1,25 +1,21 @@
-From e53ee45b50e5809969147ba05fd36b5e0f142943 Mon Sep 17 00:00:00 2001
+From bd391f1853fb18acee1091e31bd242f3473dcbd1 Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:18:58 +0700
 Subject: [PATCH 04/10] fedi/branding-themes: sign-in banner, footers, custom
  themes, skins (fedi.my.id, rebased onto latest glitch-soc)
 
 ---
- .github/workflows/build-container-image.yml   |    5 +-
+ .github/workflows/build-container-image.yml   |   14 +-
  .github/workflows/build-nightly.yml           |   10 +-
  .gitignore                                    |    6 +
  .stylelintignore                              |    1 +
  Gemfile.lock                                  |   13 +
  README.md                                     |   21 +-
  .../api/v1/custom_emojis_controller.rb        |    1 +
- .../components/autosuggest_textarea.jsx       |    4 +-
  .../glitch/components/icon_button.tsx         |    2 +-
- .../components/status/legacy/content.jsx      |    8 +-
- .../glitch/components/status_reactions.tsx    |  131 +
+ .../glitch/components/status/content.tsx      |    5 +
  .../glitch/components/timeline_hint.tsx       |    2 +-
  .../account_gallery/components/media_item.tsx |    2 +-
- .../compose/components/compose_form.jsx       |    7 +-
- .../emoji_picker_dropdown_container.js        |    4 +-
  .../explore/components/author_link.jsx        |   24 +
  .../components/account_authorize.jsx          |    4 +-
  .../features/local_settings/page/index.jsx    |   16 +
@@ -27,8 +23,6 @@ Subject: [PATCH 04/10] fedi/branding-themes: sign-in banner, footers, custom
  .../components/moderation_warning.tsx         |    2 +-
  .../components/notification_request.jsx       |    4 +-
  .../components/notification_admin_report.tsx  |    2 +-
- .../glitch/features/status/legacy.jsx         |   25 +-
- .../ui/components/compare_history_modal.jsx   |    4 +-
  .../features/ui/components/sign_in_banner.jsx |  107 +
  .../features/ui/util/identity_consumer.jsx    |   16 +
  app/javascript/flavours/glitch/locales/de.js  |   12 +
@@ -111,18 +105,14 @@ Subject: [PATCH 04/10] fedi/branding-themes: sign-in banner, footers, custom
  app/javascript/icons/favicon-32x32.png        |  Bin 1114 -> 1265 bytes
  app/javascript/icons/favicon-48x48.png        |  Bin 1680 -> 1681 bytes
  .../mastodon/components/admin/Counter.jsx     |    2 +-
- .../components/autosuggest_textarea.jsx       |    4 +-
  .../mastodon/components/icon_button.tsx       |    2 +-
  .../mastodon/components/status_list.jsx       |    1 -
  .../mastodon/components/timeline_hint.tsx     |    2 +-
  .../account_gallery/components/media_item.tsx |    2 +-
- .../compose/components/compose_form.jsx       |    6 +-
  .../explore/components/author_link.jsx        |   23 +
  .../components/moderation_warning.tsx         |    2 +-
  .../components/notification_request.jsx       |    4 +-
  .../components/notification_admin_report.tsx  |    2 +-
- .../mastodon/features/status/legacy.jsx       |    7 +-
- .../ui/components/compare_history_modal.jsx   |    4 +-
  .../skins/glitch/mastodon-gekka/common.scss   |    1 +
  .../skins/glitch/mastodon-gekka/names.yml     |    8 +
  .../glitch/mastodon-gekkamodern/common.scss   |    1 +
@@ -214,7 +204,7 @@ Subject: [PATCH 04/10] fedi/branding-themes: sign-in banner, footers, custom
  .../mastodon-sakura-modern/theme/_dark.scss   |  147 +
  .../mastodon-sakura-modern/theme/_light.scss  |  143 +
  .../mastodon-sakura-modern/theme/index.scss   |   48 +
- app/javascript/styles/mastodon/admin.scss     |    6 +
+ app/javascript/styles/mastodon/admin.scss     |    5 +
  app/javascript/styles/mastodon/rtl.scss       |    1 -
  .../styles/modern-urusai-fixes.scss           |  127 +
  app/javascript/styles/modern.scss             | 2977 +++++
@@ -278,9 +268,8 @@ Subject: [PATCH 04/10] fedi/branding-themes: sign-in banner, footers, custom
  streaming/database.js                         |   62 +-
  streaming/redis.js                            |   16 +-
  stylelint.config.js                           |   14 +
- 273 files changed, 49797 insertions(+), 112 deletions(-)
+ 263 files changed, 49620 insertions(+), 98 deletions(-)
  create mode 100644 .stylelintignore
- create mode 100644 app/javascript/flavours/glitch/components/status_reactions.tsx
  create mode 100644 app/javascript/flavours/glitch/features/explore/components/author_link.jsx
  create mode 100644 app/javascript/flavours/glitch/features/ui/components/sign_in_banner.jsx
  create mode 100644 app/javascript/flavours/glitch/features/ui/util/identity_consumer.jsx
@@ -489,7 +478,7 @@ Subject: [PATCH 04/10] fedi/branding-themes: sign-in banner, footers, custom
  create mode 100644 spec/workers/unreact_worker_spec.rb
 
 diff --git a/.github/workflows/build-container-image.yml b/.github/workflows/build-container-image.yml
-index 7924655f34..760f160a96 100644
+index 8b18fe1bff..3c69b145e8 100644
 --- a/.github/workflows/build-container-image.yml
 +++ b/.github/workflows/build-container-image.yml
 @@ -19,6 +19,10 @@ on:
@@ -503,22 +492,31 @@ index 7924655f34..760f160a96 100644
  # This builds multiple images with one runner each, allowing us to build for multiple architectures
  # using Github's runners.
  # The two-step process is adapted form:
-@@ -32,7 +36,6 @@ jobs:
+@@ -32,16 +36,6 @@ jobs:
        matrix:
          platform:
            - linux/amd64
 -          - linux/arm64
+-        include:
+-          - platform: linux/amd64
+-            # renovate: datasource=github-runners depName=ubuntu
+-            RUNNER_VERSION: '26.04'
+-            SUFFIX: ''
+-          - platform: linux/arm64
+-            # renovate: datasource=github-runners depName=ubuntu
+-            RUNNER_VERSION: '26.04'
+-            SUFFIX: '-arm'
  
      steps:
-       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 diff --git a/.github/workflows/build-nightly.yml b/.github/workflows/build-nightly.yml
-index 7dda6cb350..d70ddc75cd 100644
+index 9641803d00..0652edda58 100644
 --- a/.github/workflows/build-nightly.yml
 +++ b/.github/workflows/build-nightly.yml
 @@ -11,7 +11,7 @@ permissions:
  jobs:
    compute-suffix:
-     runs-on: ubuntu-latest
+     runs-on: ubuntu-26.04
 -    if: github.repository == 'glitch-soc/mastodon'
 +    # if: github.repository == 'glitch-soc/mastodon'
      steps:
@@ -555,10 +553,10 @@ index 7dda6cb350..d70ddc75cd 100644
          type=raw,value=edge
          type=raw,value=nightly
 diff --git a/.gitignore b/.gitignore
-index 4727d9ec27..e8e295ff2a 100644
+index ee2a312537..c7ff594549 100644
 --- a/.gitignore
 +++ b/.gitignore
-@@ -79,3 +79,9 @@ docker-compose.override.yml
+@@ -73,3 +73,9 @@ docker-compose.override.yml
  
  *storybook.log
  storybook-static
@@ -576,10 +574,10 @@ index 0000000000..6c6486457d
 @@ -0,0 +1 @@
 +app/javascript/styles/modern.scss
 diff --git a/Gemfile.lock b/Gemfile.lock
-index c5b3ecd809..268aff2ca1 100644
+index f835a9356c..4f7ce52666 100644
 --- a/Gemfile.lock
 +++ b/Gemfile.lock
-@@ -940,7 +940,20 @@ GEM
+@@ -944,7 +944,20 @@ GEM
      zeitwerk (2.8.3)
  
  PLATFORMS
@@ -601,7 +599,7 @@ index c5b3ecd809..268aff2ca1 100644
  DEPENDENCIES
    active_model_serializers (~> 0.10)
 diff --git a/README.md b/README.md
-index 36a08d57f1..940d098548 100644
+index cec88bb91c..291061ccfa 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,13 +1,24 @@
@@ -646,22 +644,6 @@ index 76bc2b18ad..7ca57bc2e5 100644
  
    def index
      cache_even_if_authenticated! unless disallow_unauthenticated_api_access?
-diff --git a/app/javascript/flavours/glitch/components/autosuggest_textarea.jsx b/app/javascript/flavours/glitch/components/autosuggest_textarea.jsx
-index 61ead96c95..94b8da854c 100644
---- a/app/javascript/flavours/glitch/components/autosuggest_textarea.jsx
-+++ b/app/javascript/flavours/glitch/components/autosuggest_textarea.jsx
-@@ -236,8 +236,10 @@ AutosuggestTextarea.propTypes = {
-   onKeyDown: PropTypes.func,
-   onPaste: PropTypes.func.isRequired,
-   onDrop: PropTypes.func,
--  onFocus:PropTypes.func,
-+  onFocus: PropTypes.func,
-+  onBlur: PropTypes.func,
-   autoFocus: PropTypes.bool,
-+  className: PropTypes.string,
-   lang: PropTypes.string,
- };
- 
 diff --git a/app/javascript/flavours/glitch/components/icon_button.tsx b/app/javascript/flavours/glitch/components/icon_button.tsx
 index a3768feda4..89e334c8a7 100644
 --- a/app/javascript/flavours/glitch/components/icon_button.tsx
@@ -675,177 +657,36 @@ index a3768feda4..89e334c8a7 100644
            {contents}
          </a>
        );
-diff --git a/app/javascript/flavours/glitch/components/status/legacy/content.jsx b/app/javascript/flavours/glitch/components/status/legacy/content.jsx
-index ee67780ba7..c07522a1a8 100644
---- a/app/javascript/flavours/glitch/components/status/legacy/content.jsx
-+++ b/app/javascript/flavours/glitch/components/status/legacy/content.jsx
-@@ -83,6 +83,7 @@ class StatusContent extends PureComponent {
-     onCollapsedToggle: PropTypes.func,
-     languages: ImmutablePropTypes.map,
-     intl: PropTypes.object,
-+    zoomEmojisOnHover: PropTypes.bool.isRequired,
-     // from react-router
-     match: PropTypes.object.isRequired,
-     location: PropTypes.object.isRequired,
-@@ -183,7 +184,7 @@ class StatusContent extends PureComponent {
-   }
+diff --git a/app/javascript/flavours/glitch/components/status/content.tsx b/app/javascript/flavours/glitch/components/status/content.tsx
+index 73bd82e6fd..97abe8a957 100644
+--- a/app/javascript/flavours/glitch/components/status/content.tsx
++++ b/app/javascript/flavours/glitch/components/status/content.tsx
+@@ -11,6 +11,7 @@ import type {
+   ExpandedStatusShape,
+   StatusShape,
+ } from '@/flavours/glitch/models/status';
++import { useAppSelector } from '@/flavours/glitch/store';
  
-   render () {
--    const { status, intl, statusContent } = this.props;
-+    const { status, intl, zoomEmojisOnHover, statusContent } = this.props;
+ import { Button } from '../button';
+ import { EmojiHTML } from '../emoji/html';
+@@ -59,6 +60,9 @@ export const StatusContent: React.FC<
  
-     const renderReadMore = this.props.onClick && status.get('collapsed');
-     const contentLocale = intl.locale.replace(/[_-].*/, '');
-@@ -195,7 +196,12 @@ class StatusContent extends PureComponent {
-     const classNames = classnames('status__content', {
-       'status__content--with-action': this.props.onClick && this.props.history,
-       'status__content--collapsed': renderReadMore,
-+      'status__content--zoom-emojis-on-hover': zoomEmojisOnHover,
-     });
-+    const textClassNames = classnames('status__content__text status__content__text--visible translate', {
-+      'status__content--zoom-emojis-on-hover': zoomEmojisOnHover,
-+    });
-+
+   const htmlHandlers = useHandlersForStatus(status);
  
-     const readMoreButton = renderReadMore && (
-       <button type='button' className='status__content__read-more-button' onClick={this.props.onClick} key='read-more'>
-diff --git a/app/javascript/flavours/glitch/components/status_reactions.tsx b/app/javascript/flavours/glitch/components/status_reactions.tsx
-new file mode 100644
-index 0000000000..fd6c885c2c
---- /dev/null
-+++ b/app/javascript/flavours/glitch/components/status_reactions.tsx
-@@ -0,0 +1,131 @@
-+import { useCallback, useMemo } from 'react';
-+import type { FC, HTMLAttributes } from 'react';
-+
-+import classNames from 'classnames';
-+
-+import type { AnimatedProps } from '@react-spring/web';
-+import { animated, useTransition } from '@react-spring/web';
-+
-+import {
-+  addReaction,
-+  removeReaction,
-+} from '@/flavours/glitch/actions/interactions';
-+import { AnimatedNumber } from '@/flavours/glitch/components/animated_number';
-+import { Emoji } from '@/flavours/glitch/components/emoji';
-+import {
-+  AnimateEmojiProvider,
-+  CustomEmojiProvider,
-+} from '@/flavours/glitch/components/emoji/context';
-+import { isUnicodeEmoji } from '@/flavours/glitch/features/emoji/utils';
-+import { useIdentity } from '@/flavours/glitch/identity_context';
-+import {
-+  reduceMotion,
-+  visibleReactions as visible,
-+} from '@/flavours/glitch/initial_state';
-+import type { StatusReactionMap } from '@/flavours/glitch/models/reaction';
-+import { useAppDispatch } from '@/flavours/glitch/store';
-+
-+export const StatusReactions: FC<{
-+  reactions: StatusReactionMap[];
-+  id: string;
-+}> = ({ reactions, id }) => {
-+  const numVisible = visible ?? 6;
-+  const visibleReactions = useMemo(() => {
-+    let visible = reactions
-+      .filter((x) => (x.get('count') as number) > 0)
-+      .sort((a, b) => (b.get('count') as number) - (a.get('count') as number));
-+
-+    if (numVisible >= 0) {
-+      visible = visible.filter((_, i) => i < numVisible);
-+    }
-+
-+    return visible;
-+  }, [numVisible, reactions]);
-+
-+  const transitions = useTransition(visibleReactions, {
-+    from: {
-+      scale: 0,
-+    },
-+    initial: {
-+      scale: 1,
-+    },
-+    enter: {
-+      scale: 1,
-+    },
-+    leave: {
-+      scale: 0,
-+    },
-+    immediate: reduceMotion,
-+    keys: visibleReactions.map((x) => x.get('name') as string),
-+  });
-+
-+  return (
-+    <div
-+      className={classNames('reactions-bar', {
-+        'reactions-bar--empty': visibleReactions.length === 0,
-+      })}
-+    >
-+      {transitions(({ scale }, reaction) => (
-+        <Reaction
-+          key={reaction.get('name') as string}
-+          reaction={reaction}
-+          style={{ transform: scale.to((s) => `scale(${s})`) }}
-+          id={id}
-+        />
-+      ))}
-+    </div>
++  const zoomEmojisOnHover = useAppSelector(
++    (state) => state.local_settings.get('zoom_emojis_on_hover') as boolean,
 +  );
-+};
-+
-+const Reaction: FC<{
-+  reaction: StatusReactionMap;
-+  id: string;
-+  style: AnimatedProps<HTMLAttributes<HTMLButtonElement>>['style'];
-+}> = ({ id, reaction, style }) => {
-+  const dispatch = useAppDispatch();
-+  const { signedIn } = useIdentity();
-+  const handleClick = useCallback(() => {
-+    if (!signedIn) return;
-+    if (reaction.get('me')) {
-+      dispatch(removeReaction(id, reaction.get('name')));
-+    } else {
-+      dispatch(addReaction(id, reaction.get('name')));
-+    }
-+  }, [dispatch, signedIn, id, reaction]);
-+
-+  const code = isUnicodeEmoji(reaction.get('name') as string)
-+    ? (reaction.get('name') as string)
-+    : `:${reaction.get('name') as string}:`;
-+
-+  let custom;
-+  if (reaction.get('url')) {
-+    custom = {
-+      [reaction.get('name') as string]: {
-+        shortcode: reaction.get('name') as string,
-+        static_url: reaction.get('static_url') as string,
-+        url: reaction.get('url') as string,
-+      },
-+    };
-+  }
-+
-+  return (
-+    <animated.button
-+      className={classNames('reactions-bar__item', {
-+        active: reaction.get('me'),
-+      })}
-+      onClick={handleClick}
-+      style={style}
-+    >
-+      <AnimateEmojiProvider>
-+        <CustomEmojiProvider emojis={custom}>
-+          <span className='reactions-bar__item__emoji'>
-+            <Emoji code={code} />
-+          </span>
-+        </CustomEmojiProvider>
-+      </AnimateEmojiProvider>
-+      <span className='reactions-bar__item__count'>
-+        <AnimatedNumber value={reaction.get('count') as number} />
-+      </span>
-+    </animated.button>
-+  );
-+};
+   const isCollapsed = !!onReadMore && collapsible && collapsed;
+ 
+   const style = {
+@@ -74,6 +78,7 @@ export const StatusContent: React.FC<
+           className,
+           classes.root,
+           isCollapsed && classes.collapsed,
++          zoomEmojisOnHover && 'status__content--zoom-emojis-on-hover',
+         )}
+         ref={onRef}
+         style={style}
 diff --git a/app/javascript/flavours/glitch/components/timeline_hint.tsx b/app/javascript/flavours/glitch/components/timeline_hint.tsx
 index 9e0d3676ec..f4952ea6e6 100644
 --- a/app/javascript/flavours/glitch/components/timeline_hint.tsx
@@ -872,61 +713,6 @@ index c929e1b25a..cf590518c3 100644
        >
          {thumbnail}
        </a>
-diff --git a/app/javascript/flavours/glitch/features/compose/components/compose_form.jsx b/app/javascript/flavours/glitch/features/compose/components/compose_form.jsx
-index 3c841bc822..4b90bfd07c 100644
---- a/app/javascript/flavours/glitch/features/compose/components/compose_form.jsx
-+++ b/app/javascript/flavours/glitch/features/compose/components/compose_form.jsx
-@@ -10,11 +10,10 @@ import { ImmutablePureComponent } from 'react-immutable-pure-component';
- 
- import { length } from 'stringz';
- 
--import { missingAltTextModal } from 'flavours/glitch/initial_state';
--
- import AutosuggestInput from 'flavours/glitch/components/autosuggest_input';
- import AutosuggestTextarea from 'flavours/glitch/components/autosuggest_textarea';
- import { Button } from 'flavours/glitch/components/button';
-+import { missingAltTextModal } from 'flavours/glitch/initial_state';
- import { injectIntl } from '@/flavours/glitch/components/intl';
- import EmojiPickerDropdown from '../containers/emoji_picker_dropdown_container';
- import PollButtonContainer from '../containers/poll_button_container';
-@@ -29,13 +28,13 @@ import { FederationButton } from './federation_button';
- import { LanguageDropdown } from './language_dropdown';
- import { NavigationBar } from './navigation_bar';
- import { PollForm } from "./poll_form";
-+import { ComposeQuotedStatus } from './quoted_post';
- import { ReplyIndicator } from './reply_indicator';
- import { SecondaryPrivacyButton } from './secondary_privacy_button';
- import { ThreadModeButton } from './thread_mode_button';
- import { UploadForm } from './upload_form';
--import { Warning } from './warning';
--import { ComposeQuotedStatus } from './quoted_post';
- import { VisibilityButton } from './visibility_button';
-+import { Warning } from './warning';
- 
- const allowedAroundShortCode = '><\u0085\u0020\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u202f\u205f\u3000\u2028\u2029\u0009\u000a\u000b\u000c\u000d';
- 
-diff --git a/app/javascript/flavours/glitch/features/compose/containers/emoji_picker_dropdown_container.js b/app/javascript/flavours/glitch/features/compose/containers/emoji_picker_dropdown_container.js
-index 32ac207bff..e62a63dfc9 100644
---- a/app/javascript/flavours/glitch/features/compose/containers/emoji_picker_dropdown_container.js
-+++ b/app/javascript/flavours/glitch/features/compose/containers/emoji_picker_dropdown_container.js
-@@ -7,7 +7,7 @@ import { emojiUse } from '../../../actions/emojis';
- import { changeSetting } from '../../../actions/settings';
- import EmojiPickerDropdown from '../components/emoji_picker_dropdown';
- 
--const perLine = 8;
-+const perLine = 7;
- const lines   = 2;
- 
- const DEFAULTS = [
-@@ -25,8 +25,6 @@ const DEFAULTS = [
-   'weary',
-   'sob',
-   'sunglasses',
--  'heart',
--  'ok_hand',
- ];
- 
- const getFrequentlyUsedEmojis = createSelector([
 diff --git a/app/javascript/flavours/glitch/features/explore/components/author_link.jsx b/app/javascript/flavours/glitch/features/explore/components/author_link.jsx
 new file mode 100644
 index 0000000000..4255794435
@@ -980,13 +766,13 @@ index aff6a26f9e..72d27a8ab2 100644
  const messages = defineMessages({
    authorize: { id: 'follow_request.authorize', defaultMessage: 'Authorize' },
 diff --git a/app/javascript/flavours/glitch/features/local_settings/page/index.jsx b/app/javascript/flavours/glitch/features/local_settings/page/index.jsx
-index 47e0ea74b4..1c679dd642 100644
+index 40483e6450..eb91df00fe 100644
 --- a/app/javascript/flavours/glitch/features/local_settings/page/index.jsx
 +++ b/app/javascript/flavours/glitch/features/local_settings/page/index.jsx
-@@ -55,6 +55,14 @@ class LocalSettingsPage extends PureComponent {
-         >
-           <FormattedMessage id='settings.show_reply_counter' defaultMessage='Display an estimate of the reply count' />
-         </LocalSettingsPageItem>
+@@ -47,6 +47,14 @@ class LocalSettingsPage extends PureComponent {
+     ({ intl, onChange, settings }) => (
+       <div className='glitch local-settings__page general'>
+         <h1><FormattedMessage id='settings.general' defaultMessage='General' /></h1>
 +        <LocalSettingsPageItem
 +          settings={settings}
 +          item={['zoom_emojis_on_hover']}
@@ -997,11 +783,11 @@ index 47e0ea74b4..1c679dd642 100644
 +        </LocalSettingsPageItem>
          <LocalSettingsPageItem
            settings={settings}
-           item={['hicolor_privacy_icons']}
-@@ -193,6 +201,14 @@ class LocalSettingsPage extends PureComponent {
-         >
-           <FormattedMessage id='settings.always_show_spoilers_field' defaultMessage='Always enable the Content Warning field' />
-         </LocalSettingsPageItem>
+           item={['confirm_boost_missing_media_description']}
+@@ -103,6 +111,14 @@ class LocalSettingsPage extends PureComponent {
+     ({ intl, onChange, settings }) => (
+       <div className='glitch local-settings__page compose_box_opts'>
+         <h1><FormattedMessage id='settings.compose_box_opts' defaultMessage='Compose box' /></h1>
 +        <LocalSettingsPageItem
 +          settings={settings}
 +          item={['mention_reblogger']}
@@ -1062,10 +848,10 @@ index 416067c977..9605fe64f0 100644
  import { toCappedNumber } from 'flavours/glitch/utils/numbers';
  
 diff --git a/app/javascript/flavours/glitch/features/notifications_v2/components/notification_admin_report.tsx b/app/javascript/flavours/glitch/features/notifications_v2/components/notification_admin_report.tsx
-index 4c22ebb764..867a97fdfc 100644
+index 80e86e01a9..3e0a0674b2 100644
 --- a/app/javascript/flavours/glitch/features/notifications_v2/components/notification_admin_report.tsx
 +++ b/app/javascript/flavours/glitch/features/notifications_v2/components/notification_admin_report.tsx
-@@ -94,7 +94,7 @@ export const NotificationAdminReport: React.FC<{
+@@ -92,7 +92,7 @@ export const NotificationAdminReport: React.FC<{
      <a
        href={`/admin/reports/${report.id}`}
        target='_blank'
@@ -1074,115 +860,6 @@ index 4c22ebb764..867a97fdfc 100644
        className={classNames(
          'notification-group notification-group--link notification-group--admin-report focusable',
          { 'notification-group--unread': unread },
-diff --git a/app/javascript/flavours/glitch/features/status/legacy.jsx b/app/javascript/flavours/glitch/features/status/legacy.jsx
-index c03c50ff19..c8d0e8051a 100644
---- a/app/javascript/flavours/glitch/features/status/legacy.jsx
-+++ b/app/javascript/flavours/glitch/features/status/legacy.jsx
-@@ -5,12 +5,14 @@ import { defineMessages, FormattedMessage } from 'react-intl';
- import classNames from 'classnames';
- import { Helmet } from '@unhead/react/helmet';
- import { withRouter } from 'react-router-dom';
--import { difference } from 'lodash';
- 
- import ImmutablePropTypes from 'react-immutable-proptypes';
- import { ImmutablePureComponent } from 'react-immutable-pure-component';
- import { connect } from 'react-redux';
- 
-+import { difference } from 'lodash';
-+
-+import { quoteComposeById } from '@/flavours/glitch/actions/compose_typed';
- import ChatIcon from '@/material-icons/400-24px/chat.svg?react';
- import VisibilityIcon from '@/material-icons/400-24px/visibility.svg?react';
- import VisibilityOffIcon from '@/material-icons/400-24px/visibility_off.svg?react';
-@@ -25,6 +27,7 @@ import { LoadingIndicator } from 'flavours/glitch/components/loading_indicator';
- import { ScrollContainer } from 'flavours/glitch/containers/scroll_container';
- import { BundleColumnError } from 'flavours/glitch/features/ui/components/bundle_column_error';
- import { identityContextPropShape, withIdentity } from 'flavours/glitch/identity_context';
-+import { getAncestorsIds, getDescendantsIds } from 'flavours/glitch/selectors/contexts';
- import { autoUnfoldCW } from 'flavours/glitch/utils/content_warning';
- import { WithRouterPropTypes } from 'flavours/glitch/utils/react_router';
- 
-@@ -41,6 +44,8 @@ import {
-   toggleReblog,
-   pin,
-   unpin,
-+  addReaction,
-+  removeReaction,
- } from '@/flavours/glitch/actions/interactions';
- import { openModal } from '@/flavours/glitch/actions/modal';
- import { initMuteModal } from '@/flavours/glitch/actions/mutes';
-@@ -61,13 +66,11 @@ import { textForScreenReader, defaultMediaVisibility } from '@/flavours/glitch/c
- import { Status as StatusComponent } from '@/flavours/glitch/components/status';
- import { deleteModal } from '@/flavours/glitch/initial_state';
- import { makeGetStatus, makeGetPictureInPicture } from '@/flavours/glitch/selectors';
--import { getAncestorsIds, getDescendantsIds } from 'flavours/glitch/selectors/contexts';
- import { attachFullscreenListener, detachFullscreenListener, isFullscreen } from '../ui/util/fullscreen';
- 
- import ActionBar from './components/action_bar';
- import { DetailedStatus } from './components/detailed_status';
- import { RefreshController } from './components/refresh_controller';
--import { quoteComposeById } from '@/flavours/glitch/actions/compose_typed';
- import { FOCUS_TARGET, NavigationFocusTarget } from '@/flavours/glitch/components/navigation_focus_target';
- import { isRedesignEnabled } from '@/flavours/glitch/utils/environment';
- 
-@@ -233,6 +236,19 @@ class Status extends ImmutablePureComponent {
-     }
-   };
- 
-+  handleReactionAdd = (statusId, name, url) => {
-+    const { dispatch, identity } = this.props;
-+    const { signedIn } = identity;
-+
-+    if (signedIn) {
-+      dispatch(addReaction(statusId, name, url));
-+    }
-+  };
-+
-+  handleReactionRemove = (statusId, name) => {
-+    this.props.dispatch(removeReaction(statusId, name));
-+  };
-+
-   handlePin = (status) => {
-     if (status.get('pinned')) {
-       this.props.dispatch(unpin(status));
-@@ -677,6 +693,8 @@ class Status extends ImmutablePureComponent {
-                   settings={settings}
-                   onOpenVideo={this.handleOpenVideo}
-                   onOpenMedia={this.handleOpenMedia}
-+                  onReactionAdd={this.handleReactionAdd}
-+                  onReactionRemove={this.handleReactionRemove}
-                   expanded={isExpanded}
-                   onToggleHidden={this.handleToggleHidden}
-                   onTranslate={this.handleTranslate}
-@@ -693,6 +711,7 @@ class Status extends ImmutablePureComponent {
-                   status={status}
-                   onReply={this.handleReplyClick}
-                   onFavourite={this.handleFavouriteClick}
-+                  onReactionAdd={this.handleReactionAdd}
-                   onReblog={this.handleReblogClick}
-                   onBookmark={this.handleBookmarkClick}
-                   onDelete={this.handleDeleteClick}
-diff --git a/app/javascript/flavours/glitch/features/ui/components/compare_history_modal.jsx b/app/javascript/flavours/glitch/features/ui/components/compare_history_modal.jsx
-index 3725412d9c..41380fb25f 100644
---- a/app/javascript/flavours/glitch/features/ui/components/compare_history_modal.jsx
-+++ b/app/javascript/flavours/glitch/features/ui/components/compare_history_modal.jsx
-@@ -8,14 +8,14 @@ import { connect } from 'react-redux';
- 
- import escapeTextContentForBrowser from 'escape-html';
- 
-+import { CustomEmojiProvider } from '@/flavours/glitch/components/emoji/context';
-+import { EmojiHTML } from '@/flavours/glitch/components/emoji/html';
- import CloseIcon from '@/material-icons/400-24px/close.svg?react';
- import { closeModal } from 'flavours/glitch/actions/modal';
- import { IconButton } from 'flavours/glitch/components/icon_button';
- import InlineAccount from 'flavours/glitch/components/inline_account';
- import MediaAttachments from 'flavours/glitch/components/media_attachments';
- import { RelativeTimestamp } from 'flavours/glitch/components/relative_timestamp';
--import { EmojiHTML } from '@/flavours/glitch/components/emoji/html';
--import { CustomEmojiProvider } from '@/flavours/glitch/components/emoji/context';
- 
- const mapStateToProps = (state, { statusId }) => ({
-   language: state.getIn(['statuses', statusId, 'language']),
 diff --git a/app/javascript/flavours/glitch/features/ui/components/sign_in_banner.jsx b/app/javascript/flavours/glitch/features/ui/components/sign_in_banner.jsx
 new file mode 100644
 index 0000000000..745ed2ae06
@@ -1355,15 +1032,14 @@ index 0000000000..3ebe055e0f
 +
 +export default Object.assign({}, inherited, messages);
 diff --git a/app/javascript/flavours/glitch/reducers/local_settings.js b/app/javascript/flavours/glitch/reducers/local_settings.js
-index aff41ab26c..86a318c87b 100644
+index 3509732bcc..aa543ee0f9 100644
 --- a/app/javascript/flavours/glitch/reducers/local_settings.js
 +++ b/app/javascript/flavours/glitch/reducers/local_settings.js
-@@ -11,9 +11,11 @@ const initialState = ImmutableMap({
-   side_arm  : 'none',
-   side_arm_reply_mode : 'restrict',
-   show_reply_count : true,
-+  zoom_emojis_on_hover : true,
-   always_show_spoilers_field: false,
+@@ -6,8 +6,10 @@ import { LOCAL_SETTING_CHANGE, LOCAL_SETTING_DELETE } from 'flavours/glitch/acti
+ import { STORE_HYDRATE } from 'flavours/glitch/actions/store';
+ 
+ const initialState = ImmutableMap({
++  zoom_emojis_on_hover: true,
    confirm_boost_missing_media_description: false,
    confirm_before_clearing_draft: true,
 +  mention_reblogger: false,
@@ -9513,22 +9189,6 @@ index e4d21da627..c5bf7b1366 100644
                <SparklinesCurve />
              </Sparklines>
            )}
-diff --git a/app/javascript/mastodon/components/autosuggest_textarea.jsx b/app/javascript/mastodon/components/autosuggest_textarea.jsx
-index 61ead96c95..94b8da854c 100644
---- a/app/javascript/mastodon/components/autosuggest_textarea.jsx
-+++ b/app/javascript/mastodon/components/autosuggest_textarea.jsx
-@@ -236,8 +236,10 @@ AutosuggestTextarea.propTypes = {
-   onKeyDown: PropTypes.func,
-   onPaste: PropTypes.func.isRequired,
-   onDrop: PropTypes.func,
--  onFocus:PropTypes.func,
-+  onFocus: PropTypes.func,
-+  onBlur: PropTypes.func,
-   autoFocus: PropTypes.bool,
-+  className: PropTypes.string,
-   lang: PropTypes.string,
- };
- 
 diff --git a/app/javascript/mastodon/components/icon_button.tsx b/app/javascript/mastodon/components/icon_button.tsx
 index 9f64a257f0..93aa737814 100644
 --- a/app/javascript/mastodon/components/icon_button.tsx
@@ -9580,37 +9240,6 @@ index 0d251ff99f..4a8ca42700 100644
        >
          {thumbnail}
        </a>
-diff --git a/app/javascript/mastodon/features/compose/components/compose_form.jsx b/app/javascript/mastodon/features/compose/components/compose_form.jsx
-index 23b7936c97..b2f00e45b1 100644
---- a/app/javascript/mastodon/features/compose/components/compose_form.jsx
-+++ b/app/javascript/mastodon/features/compose/components/compose_form.jsx
-@@ -10,11 +10,11 @@ import { ImmutablePureComponent } from 'react-immutable-pure-component';
- 
- import { length } from 'stringz';
- 
--import { missingAltTextModal } from 'mastodon/initial_state';
- 
- import AutosuggestInput from 'mastodon/components/autosuggest_input';
- import AutosuggestTextarea from 'mastodon/components/autosuggest_textarea';
- import { Button } from 'mastodon/components/button';
-+import { missingAltTextModal } from 'mastodon/initial_state';
- import { injectIntl } from '@/mastodon/components/intl';
- import EmojiPickerDropdown from '../containers/emoji_picker_dropdown_container';
- import PollButtonContainer from '../containers/poll_button_container';
-@@ -27,11 +27,11 @@ import { EditIndicator } from './edit_indicator';
- import { LanguageDropdown } from './language_dropdown';
- import { NavigationBar } from './navigation_bar';
- import { PollForm } from "./poll_form";
-+import { ComposeQuotedStatus } from './quoted_post';
- import { ReplyIndicator } from './reply_indicator';
- import { UploadForm } from './upload_form';
--import { Warning } from './warning';
--import { ComposeQuotedStatus } from './quoted_post';
- import { VisibilityButton } from './visibility_button';
-+import { Warning } from './warning';
- 
- const allowedAroundShortCode = '><\u0085\u0020\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u202f\u205f\u3000\u2028\u2029\u0009\u000a\u000b\u000c\u000d';
- 
 diff --git a/app/javascript/mastodon/features/explore/components/author_link.jsx b/app/javascript/mastodon/features/explore/components/author_link.jsx
 new file mode 100644
 index 0000000000..9f7ef29c44
@@ -9677,10 +9306,10 @@ index 76ac99894e..078bcc2bde 100644
  import { toCappedNumber } from 'mastodon/utils/numbers';
  
 diff --git a/app/javascript/mastodon/features/notifications_v2/components/notification_admin_report.tsx b/app/javascript/mastodon/features/notifications_v2/components/notification_admin_report.tsx
-index a3da581f88..9089589df3 100644
+index 4a3fbc766a..bc853fe2c7 100644
 --- a/app/javascript/mastodon/features/notifications_v2/components/notification_admin_report.tsx
 +++ b/app/javascript/mastodon/features/notifications_v2/components/notification_admin_report.tsx
-@@ -94,7 +94,7 @@ export const NotificationAdminReport: React.FC<{
+@@ -92,7 +92,7 @@ export const NotificationAdminReport: React.FC<{
      <a
        href={`/admin/reports/${report.id}`}
        target='_blank'
@@ -9689,69 +9318,6 @@ index a3da581f88..9089589df3 100644
        className={classNames(
          'notification-group notification-group--link notification-group--admin-report focusable',
          { 'notification-group--unread': unread },
-diff --git a/app/javascript/mastodon/features/status/legacy.jsx b/app/javascript/mastodon/features/status/legacy.jsx
-index dd83adfc65..dcb6589be1 100644
---- a/app/javascript/mastodon/features/status/legacy.jsx
-+++ b/app/javascript/mastodon/features/status/legacy.jsx
-@@ -5,12 +5,14 @@ import { defineMessages, FormattedMessage } from 'react-intl';
- import classNames from 'classnames';
- import { Helmet } from '@unhead/react/helmet';
- import { withRouter } from 'react-router-dom';
--import { difference } from 'lodash';
- 
- import ImmutablePropTypes from 'react-immutable-proptypes';
- import { ImmutablePureComponent } from 'react-immutable-pure-component';
- import { connect } from 'react-redux';
- 
-+import { difference } from 'lodash';
-+
-+import { quoteComposeById } from '@/mastodon/actions/compose_typed';
- import VisibilityIcon from '@/material-icons/400-24px/visibility.svg?react';
- import VisibilityOffIcon from '@/material-icons/400-24px/visibility_off.svg?react';
- import { Column } from '@/mastodon/components/column';
-@@ -24,6 +26,7 @@ import { LoadingIndicator } from 'mastodon/components/loading_indicator';
- import { ScrollContainer } from 'mastodon/containers/scroll_container';
- import { BundleColumnError } from 'mastodon/features/ui/components/bundle_column_error';
- import { identityContextPropShape, withIdentity } from 'mastodon/identity_context';
-+import { getAncestorsIds, getDescendantsIds } from 'mastodon/selectors/contexts';
- import { WithRouterPropTypes } from 'mastodon/utils/react_router';
- 
- import {
-@@ -67,13 +70,11 @@ import { textForScreenReader, defaultMediaVisibility } from '@/mastodon/componen
- import { Status as StatusComponent } from '@/mastodon/components/status';
- import { deleteModal } from '@/mastodon/initial_state';
- import { makeGetStatus, makeGetPictureInPicture } from '@/mastodon/selectors';
--import { getAncestorsIds, getDescendantsIds } from 'mastodon/selectors/contexts';
- import { attachFullscreenListener, detachFullscreenListener, isFullscreen } from '../ui/util/fullscreen';
- 
- import ActionBar from './components/action_bar';
- import { DetailedStatus } from './components/detailed_status';
- import { RefreshController } from './components/refresh_controller';
--import { quoteComposeById } from '@/mastodon/actions/compose_typed';
- import { FOCUS_TARGET, NavigationFocusTarget } from '@/mastodon/components/navigation_focus_target';
- import { isRedesignEnabled } from '@/mastodon/utils/environment';
- 
-diff --git a/app/javascript/mastodon/features/ui/components/compare_history_modal.jsx b/app/javascript/mastodon/features/ui/components/compare_history_modal.jsx
-index e3363964a7..0427c76bec 100644
---- a/app/javascript/mastodon/features/ui/components/compare_history_modal.jsx
-+++ b/app/javascript/mastodon/features/ui/components/compare_history_modal.jsx
-@@ -8,14 +8,14 @@ import { connect } from 'react-redux';
- 
- import escapeTextContentForBrowser from 'escape-html';
- 
-+import { CustomEmojiProvider } from '@/mastodon/components/emoji/context';
-+import { EmojiHTML } from '@/mastodon/components/emoji/html';
- import CloseIcon from '@/material-icons/400-24px/close.svg?react';
- import { closeModal } from 'mastodon/actions/modal';
- import { IconButton } from 'mastodon/components/icon_button';
- import InlineAccount from 'mastodon/components/inline_account';
- import MediaAttachments from 'mastodon/components/media_attachments';
- import { RelativeTimestamp } from 'mastodon/components/relative_timestamp';
--import { EmojiHTML } from '@/mastodon/components/emoji/html';
--import { CustomEmojiProvider } from '@/mastodon/components/emoji/context';
- 
- const mapStateToProps = (state, { statusId }) => ({
-   language: state.getIn(['statuses', statusId, 'language']),
 diff --git a/app/javascript/skins/glitch/mastodon-gekka/common.scss b/app/javascript/skins/glitch/mastodon-gekka/common.scss
 new file mode 100644
 index 0000000000..c13bfdce17
@@ -18169,14 +17735,13 @@ index 0000000000..d78b7e2a99
 +  @include light.tokens;
 +}
 diff --git a/app/javascript/styles/mastodon/admin.scss b/app/javascript/styles/mastodon/admin.scss
-index 57c23d23fe..35d4e807ef 100644
+index 60f85e9deb..7915bc1921 100644
 --- a/app/javascript/styles/mastodon/admin.scss
 +++ b/app/javascript/styles/mastodon/admin.scss
-@@ -1505,12 +1505,18 @@ a.sparkline {
-     &__key {
-       font-weight: 500;
+@@ -1544,12 +1544,17 @@ a.sparkline {
+       font-weight: bold;
        padding: 11px 10px;
-+      white-space: nowrap;
+       white-space: nowrap;
 +      text-overflow: ellipsis;
 +      overflow: hidden;
      }
@@ -18192,7 +17757,7 @@ index 57c23d23fe..35d4e807ef 100644
  
      &__indicator {
 diff --git a/app/javascript/styles/mastodon/rtl.scss b/app/javascript/styles/mastodon/rtl.scss
-index a78f95f66d..435ea8482c 100644
+index 7ae347c073..339bc8db07 100644
 --- a/app/javascript/styles/mastodon/rtl.scss
 +++ b/app/javascript/styles/mastodon/rtl.scss
 @@ -7,7 +7,6 @@ html.rtl {
@@ -50747,7 +50312,7 @@ index 0000000000..cc54a49aac
 +  width: 24px;
 +}
 diff --git a/app/lib/activitypub/activity/create.rb b/app/lib/activitypub/activity/create.rb
-index 1ad26d1f49..5fd7456bb0 100644
+index 1d929fe876..fe59571878 100644
 --- a/app/lib/activitypub/activity/create.rb
 +++ b/app/lib/activitypub/activity/create.rb
 @@ -10,12 +10,42 @@ class ActivityPub::Activity::Create < ActivityPub::Activity
@@ -50821,7 +50386,7 @@ index 1ad26d1f49..5fd7456bb0 100644
 +  end
 +
    def forward_for_reply
-     return unless @status.distributable? && @json['signature'].present? && reply_to_local?
+     return unless @status.distributable? && @options[:forwardable_json].present? && reply_to_local?
  
 diff --git a/app/lib/admin/metrics/dimension/base_dimension.rb b/app/lib/admin/metrics/dimension/base_dimension.rb
 index 868f164f6f..a9dcdc6439 100644
@@ -50887,7 +50452,7 @@ index 64635eaf8e..fb70ca7c39 100644
  
    def load
 diff --git a/app/lib/feed_manager.rb b/app/lib/feed_manager.rb
-index afd15b5f2d..d03becc975 100644
+index e02dde99bb..87a59ce1f6 100644
 --- a/app/lib/feed_manager.rb
 +++ b/app/lib/feed_manager.rb
 @@ -5,7 +5,7 @@ class FeedManager
@@ -50900,10 +50465,10 @@ index afd15b5f2d..d03becc975 100644
    # Number of items in the feed since last reblog of status
    # before the new reblog will be inserted. Must be <= MAX_ITEMS
 diff --git a/app/models/media_attachment.rb b/app/models/media_attachment.rb
-index 0c5e6a8ad4..4056986188 100644
+index 040003bfb7..1cf1378f37 100644
 --- a/app/models/media_attachment.rb
 +++ b/app/models/media_attachment.rb
-@@ -346,7 +346,7 @@ class MediaAttachment < ApplicationRecord
+@@ -351,7 +351,7 @@ class MediaAttachment < ApplicationRecord
        elsif AUDIO_MIME_TYPES.include?(instance.file_content_type)
          [:image_extractor, :transcoder, :type_corrector]
        else
@@ -50913,10 +50478,10 @@ index 0c5e6a8ad4..4056986188 100644
      end
    end
 diff --git a/app/services/fetch_link_card_service.rb b/app/services/fetch_link_card_service.rb
-index 4c9fc2e230..faee75ad49 100644
+index 10419f83a3..b11e7a07bd 100644
 --- a/app/services/fetch_link_card_service.rb
 +++ b/app/services/fetch_link_card_service.rb
-@@ -106,12 +106,11 @@ class FetchLinkCardService < BaseService
+@@ -100,12 +100,11 @@ class FetchLinkCardService < BaseService
    end
  
    def attempt_oembed
@@ -50995,7 +50560,7 @@ index 0000000000..dd8dc80c9f
 +  end
 +end
 diff --git a/app/views/admin/dashboard/index.html.haml b/app/views/admin/dashboard/index.html.haml
-index d2ff6e4a00..c73b211ae3 100644
+index cc4ef68b19..9102f1d482 100644
 --- a/app/views/admin/dashboard/index.html.haml
 +++ b/app/views/admin/dashboard/index.html.haml
 @@ -103,7 +103,7 @@
@@ -52463,7 +52028,7 @@ index 0000000000..74ae95e894
 +  end
 +end
 diff --git a/spec/services/fetch_link_card_service_spec.rb b/spec/services/fetch_link_card_service_spec.rb
-index 1d61e33c0b..a6e316987b 100644
+index 9a3bf78a1b..2861beec1d 100644
 --- a/spec/services/fetch_link_card_service_spec.rb
 +++ b/spec/services/fetch_link_card_service_spec.rb
 @@ -13,6 +13,7 @@ RSpec.describe FetchLinkCardService do
@@ -52474,7 +52039,7 @@ index 1d61e33c0b..a6e316987b 100644
      stub_request(:get, 'http://example.com/redirect-to-404').to_return(status: 302, headers: { 'Location' => 'http://example.com/not-found' })
      stub_request(:get, 'http://example.com/oembed?url=http://example.com/html').to_return(headers: { 'Content-Type' => 'application/json' }, body: '{ "version": "1.0", "type": "link", "title": "oEmbed title" }')
      stub_request(:get, 'http://example.com/oembed?format=json&url=http://example.com/html').to_return(headers: { 'Content-Type' => 'application/json' }, body: '{ "version": "1.0", "type": "link", "title": "oEmbed title" }')
-@@ -264,6 +265,39 @@ RSpec.describe FetchLinkCardService do
+@@ -266,6 +267,39 @@ RSpec.describe FetchLinkCardService do
          end
        end
  
@@ -52514,7 +52079,7 @@ index 1d61e33c0b..a6e316987b 100644
        # If the original HTML URL for whatever reason (e.g. DOS protection) redirects to
        # an error page, we can still use the cached oEmbed but should not use the
        # redirect URL on the card.
-@@ -307,9 +341,9 @@ RSpec.describe FetchLinkCardService do
+@@ -309,9 +343,9 @@ RSpec.describe FetchLinkCardService do
      let(:status) do
        Fabricate(:status, account: Fabricate(:account, domain: 'example.com'), text: <<-TEXT)
        Habt ihr ein paar gute Links zu <a>foo</a>
@@ -52901,10 +52466,10 @@ index e8f28c0f90..a69329d50e 100644
  }
  
 diff --git a/stylelint.config.js b/stylelint.config.js
-index 7a6847303f..d9e7c06b44 100644
+index c520935a77..7ed8fd4b87 100644
 --- a/stylelint.config.js
 +++ b/stylelint.config.js
-@@ -68,5 +68,19 @@ module.exports = {
+@@ -69,5 +69,19 @@ module.exports = {
          ],
        },
      },
