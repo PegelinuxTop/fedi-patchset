@@ -1,11 +1,11 @@
-From bd391f1853fb18acee1091e31bd242f3473dcbd1 Mon Sep 17 00:00:00 2001
+From 99580e7a343640074d70bba3bd66183d22803c8e Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:18:58 +0700
 Subject: [PATCH 04/10] fedi/branding-themes: sign-in banner, footers, custom
  themes, skins (fedi.my.id, rebased onto latest glitch-soc)
 
 ---
- .github/workflows/build-container-image.yml   |   14 +-
+ .github/workflows/build-container-image.yml   |   18 +-
  .github/workflows/build-nightly.yml           |   10 +-
  .gitignore                                    |    6 +
  .stylelintignore                              |    1 +
@@ -268,7 +268,7 @@ Subject: [PATCH 04/10] fedi/branding-themes: sign-in banner, footers, custom
  streaming/database.js                         |   62 +-
  streaming/redis.js                            |   16 +-
  stylelint.config.js                           |   14 +
- 263 files changed, 49620 insertions(+), 98 deletions(-)
+ 263 files changed, 49622 insertions(+), 100 deletions(-)
  create mode 100644 .stylelintignore
  create mode 100644 app/javascript/flavours/glitch/features/explore/components/author_link.jsx
  create mode 100644 app/javascript/flavours/glitch/features/ui/components/sign_in_banner.jsx
@@ -478,10 +478,10 @@ Subject: [PATCH 04/10] fedi/branding-themes: sign-in banner, footers, custom
  create mode 100644 spec/workers/unreact_worker_spec.rb
 
 diff --git a/.github/workflows/build-container-image.yml b/.github/workflows/build-container-image.yml
-index 8b18fe1bff..3c69b145e8 100644
+index 8b18fe1bff..82dfe065c7 100644
 --- a/.github/workflows/build-container-image.yml
 +++ b/.github/workflows/build-container-image.yml
-@@ -19,6 +19,10 @@ on:
+@@ -19,29 +19,23 @@ on:
        file_to_build:
          type: string
  
@@ -492,7 +492,15 @@ index 8b18fe1bff..3c69b145e8 100644
  # This builds multiple images with one runner each, allowing us to build for multiple architectures
  # using Github's runners.
  # The two-step process is adapted form:
-@@ -32,16 +36,6 @@ jobs:
+ # https://docs.docker.com/build/ci/github-actions/multi-platform/#distribute-build-across-multiple-runners
+ jobs:
+-  # Build each (amd64 and arm64) image separately
++  # Build the amd64 image
+   build-image:
+-    runs-on: ubuntu-${{ matrix.RUNNER_VERSION }}${{ matrix.SUFFIX }}
++    runs-on: ubuntu-26.04
+     strategy:
+       fail-fast: false
        matrix:
          platform:
            - linux/amd64
