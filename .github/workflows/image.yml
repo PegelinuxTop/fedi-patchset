@@ -70,6 +70,8 @@ jobs:
           GLITCH_REF: ${{ inputs.glitch_ref }}
         run: |
           set -euo pipefail
+          base_commit="$(tr -d '[:space:]' < .base-commit)"
+          GLITCH_REF="${GLITCH_REF:-$base_commit}"
           # Exact ref names only: a bare pattern also matches branches whose name
           # ends in it (glitch-soc has refs/heads/glitch-soc/main as well as main).
           if [[ "$GLITCH_REF" =~ ^[0-9a-f]{40}$ ]]; then
@@ -91,7 +93,7 @@ jobs:
           # GHCR needs a lowercase image name
           image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/fedi.my.id"
           tags=("glitch-${sha:0:12}" "patchset-$(git rev-parse --short HEAD)")
-          if [[ "$GLITCH_REF" == "main" ]]; then tags+=("latest"); fi
+          if [[ "$GLITCH_REF" == "main" || "$GLITCH_REF" == "$base_commit" ]]; then tags+=("latest"); fi
           platforms="${{ inputs.platforms || 'linux/amd64' }}"
           if [[ "${{ github.event_name != 'workflow_dispatch' || inputs.push }}" != "true" ]]; then
             platforms="${platforms%% *}"   # --load takes a single platform
