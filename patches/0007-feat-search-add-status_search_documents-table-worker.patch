@@ -1,4 +1,4 @@
-From 2efa25f355810046b4468375a2f0a2c7e44f83ad Mon Sep 17 00:00:00 2001
+From e29ffd7546d52a081ddc54f7bb2fdcc77c4a269a Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Mon, 26 Oct 2026 06:19:18 +0700
 Subject: [PATCH 07/10] feat(search): add status_search_documents table,
