@@ -6,15 +6,15 @@ name: Container image
 #
 # Triggers:
 #   - manually, with an optional glitch-soc ref (branch, tag or commit SHA)
-#   - weekly, to pick up new glitch-soc commits on main
+#   - weekly, to rebuild the pinned glitch-soc commit
 #   - on pushes to main that touch the series, so the image follows the patches
 on:
   workflow_dispatch:
     inputs:
       glitch_ref:
-        description: glitch-soc ref to build on (branch, tag or commit SHA)
+        description: glitch-soc ref to build on (branch, tag or commit SHA); empty builds .base-commit
         type: string
-        default: main
+        default: ''
       platforms:
         description: space-separated platforms (multi-platform requires push)
         type: string
@@ -67,7 +67,7 @@ jobs:
       - name: Resolve the glitch-soc ref and the image tags
         id: plan
         env:
-          GLITCH_REF: ${{ inputs.glitch_ref || 'main' }}
+          GLITCH_REF: ${{ inputs.glitch_ref }}
         run: |
           set -euo pipefail
           # Exact ref names only: a bare pattern also matches branches whose name
