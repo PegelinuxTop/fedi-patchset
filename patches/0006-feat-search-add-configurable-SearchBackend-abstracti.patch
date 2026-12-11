@@ -1,4 +1,4 @@
-From c7b4a6dd14a339c2679640b71ff160b7a8383c64 Mon Sep 17 00:00:00 2001
+From 55b2cc37d00fe7927d50ab4704bacfda758889ad Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Mon, 26 Oct 2026 06:19:10 +0700
 Subject: [PATCH 06/10] feat(search): add configurable SearchBackend

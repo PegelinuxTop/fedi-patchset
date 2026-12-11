@@ -1,4 +1,4 @@
-From 9e810db3435d0b1fbfaaeacd4d70db0b8499d207 Mon Sep 17 00:00:00 2001
+From e32cbb196c44dce2d0eeafd1ebf5017d4c18f1ff Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Mon, 26 Oct 2026 06:19:33 +0700
 Subject: [PATCH 09/10] feat(search): add tootctl search deploy support for

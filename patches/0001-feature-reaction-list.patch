@@ -1,4 +1,4 @@
-From 6d0ec694301cbbee70b00de76b408c5df31acb1d Mon Sep 17 00:00:00 2001
+From b26ceafc05ba5c4410cc34f6b6fc8895d131048f Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:07:08 +0700
 Subject: [PATCH 01/10] feature/reaction-list: emoji reactions backend +
@@ -16,7 +16,8 @@ frontend (Essem, rebased onto latest glitch-soc)
  .../flavours/glitch/api_types/statuses.ts     |   4 +
  .../glitch/components/account/index.tsx       |  24 ++-
  .../glitch/components/avatar_overlay.tsx      |  61 ++++--
- .../glitch/components/status/action_bar.tsx   |  25 ++-
+ .../glitch/components/emoji/picker.tsx        |  50 +++--
+ .../glitch/components/status/action_bar.tsx   |  31 ++-
  .../glitch/components/status/index.tsx        |   8 +
  .../glitch/components/status/meta.tsx         |   9 +
  .../glitch/components/status/reactions.tsx    | 127 +++++++++++++
@@ -98,7 +99,7 @@ frontend (Essem, rebased onto latest glitch-soc)
  spec/models/status_reaction_spec.rb           |   3 +
  .../api/v1/statuses/reactions_spec.rb         | 153 +++++++++++++++
  .../api/web/push_subscriptions_spec.rb        |   1 +
- 93 files changed, 2298 insertions(+), 71 deletions(-)
+ 94 files changed, 2339 insertions(+), 86 deletions(-)
  create mode 100644 app/controllers/api/v1/statuses/reactions_controller.rb
  create mode 100644 app/javascript/flavours/glitch/api_types/reaction.ts
  create mode 100644 app/javascript/flavours/glitch/components/status/reactions.tsx
@@ -802,8 +803,88 @@ index 2aef355f7e..36b8c9f11e 100644
      </div>
    );
  };
+diff --git a/app/javascript/flavours/glitch/components/emoji/picker.tsx b/app/javascript/flavours/glitch/components/emoji/picker.tsx
+index 3a6c03e18d..4900c49486 100644
+--- a/app/javascript/flavours/glitch/components/emoji/picker.tsx
++++ b/app/javascript/flavours/glitch/components/emoji/picker.tsx
+@@ -18,7 +18,8 @@ import type { EmojiData, EmojiSkin } from 'emoji-mart';
+ 
+ import { emojiUse } from '@/flavours/glitch/actions/emojis';
+ import { changeSetting } from '@/flavours/glitch/actions/settings';
+-import { IconButton } from '@/flavours/glitch/components/button';
++import { AnimatedNumber } from '@/flavours/glitch/components/animated_number';
++import { Button, IconButton } from '@/flavours/glitch/components/button';
+ import { CircularProgress } from '@/flavours/glitch/components/circular_progress';
+ import {
+   PER_LINE,
+@@ -68,31 +69,52 @@ export const EmojiPickerButton: React.FC<{
+   placement?: Placement;
+   className?: string;
+   size?: React.ComponentProps<typeof IconButton>['size'];
++  counter?: number;
+ }> = ({
+   onPick,
+   disabled,
+   placement = 'top-start',
+   className,
+   size = 'sm',
++  counter,
+ }) => {
++  const intl = useIntl();
+   const [open, { onToggle, onFalse }] = useToggle();
+   const [target, setTarget] = useState<HTMLButtonElement | null>(null);
+ 
+   return (
+     <>
+-      <IconButton
+-        size={size}
+-        icon={SmileyIcon}
+-        ref={setTarget}
+-        onClick={onToggle}
+-        aria-expanded={open}
+-        className={className}
+-      >
+-        <FormattedMessage
+-          id='emoji_button.label'
+-          defaultMessage='Insert emoji'
+-        />
+-      </IconButton>
++      {counter === undefined ? (
++        <IconButton
++          size={size}
++          icon={SmileyIcon}
++          ref={setTarget}
++          onClick={onToggle}
++          aria-expanded={open}
++          className={className}
++        >
++          <FormattedMessage
++            id='emoji_button.label'
++            defaultMessage='Insert emoji'
++          />
++        </IconButton>
++      ) : (
++        <Button
++          size={size}
++          variant='ghost'
++          leadingIcon={SmileyIcon}
++          ref={setTarget}
++          onClick={onToggle}
++          aria-expanded={open}
++          aria-label={intl.formatMessage({
++            id: 'emoji_button.label',
++            defaultMessage: 'Insert emoji',
++          })}
++          className={className}
++        >
++          <AnimatedNumber value={counter} />
++        </Button>
++      )}
+ 
+       <Popover
+         isOpen={open}
 diff --git a/app/javascript/flavours/glitch/components/status/action_bar.tsx b/app/javascript/flavours/glitch/components/status/action_bar.tsx
-index c92f661442..008c4d50e3 100644
+index c92f661442..0f41cc3d6e 100644
 --- a/app/javascript/flavours/glitch/components/status/action_bar.tsx
 +++ b/app/javascript/flavours/glitch/components/status/action_bar.tsx
 @@ -6,11 +6,12 @@ import classNames from 'classnames';
@@ -867,11 +948,21 @@ index c92f661442..008c4d50e3 100644
  
    return (
      <div className={classes.actions}>
-@@ -126,6 +147,8 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
+@@ -121,11 +142,17 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
+         onClick={handleLikeClick}
+         data-like-burst={likeBurst || undefined}
+         onAnimationEnd={handleLikeAnimationEnd}
+-        className={classes.actionsButtonGap}
+       >
          {withCounters && <AnimatedNumber value={like.counter ?? 0} />}
        </ToggleButton>
  
-+      <EmojiPickerButton onPick={handleEmojiPick} disabled={!canReact} />
++      <EmojiPickerButton
++        onPick={handleEmojiPick}
++        disabled={!canReact}
++        className={classes.actionsButtonGap}
++        counter={withCounters ? (status.reactions_count ?? 0) : undefined}
++      />
 +
        {isPublic && (
          <ShareIconButton
