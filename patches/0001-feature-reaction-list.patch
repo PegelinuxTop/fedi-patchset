@@ -1,4 +1,4 @@
-From baf1c6a35b6f92f8454b20cf83ba40ce4d00c881 Mon Sep 17 00:00:00 2001
+From 6d0ec694301cbbee70b00de76b408c5df31acb1d Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:07:08 +0700
 Subject: [PATCH 01/10] feature/reaction-list: emoji reactions backend +
@@ -16,7 +16,7 @@ frontend (Essem, rebased onto latest glitch-soc)
  .../flavours/glitch/api_types/statuses.ts     |   4 +
  .../glitch/components/account/index.tsx       |  24 ++-
  .../glitch/components/avatar_overlay.tsx      |  61 ++++--
- .../glitch/components/status/action_bar.tsx   |  29 ++-
+ .../glitch/components/status/action_bar.tsx   |  25 ++-
  .../glitch/components/status/index.tsx        |   8 +
  .../glitch/components/status/meta.tsx         |   9 +
  .../glitch/components/status/reactions.tsx    | 127 +++++++++++++
@@ -98,7 +98,7 @@ frontend (Essem, rebased onto latest glitch-soc)
  spec/models/status_reaction_spec.rb           |   3 +
  .../api/v1/statuses/reactions_spec.rb         | 153 +++++++++++++++
  .../api/web/push_subscriptions_spec.rb        |   1 +
- 93 files changed, 2302 insertions(+), 71 deletions(-)
+ 93 files changed, 2298 insertions(+), 71 deletions(-)
  create mode 100644 app/controllers/api/v1/statuses/reactions_controller.rb
  create mode 100644 app/javascript/flavours/glitch/api_types/reaction.ts
  create mode 100644 app/javascript/flavours/glitch/components/status/reactions.tsx
@@ -803,7 +803,7 @@ index 2aef355f7e..36b8c9f11e 100644
    );
  };
 diff --git a/app/javascript/flavours/glitch/components/status/action_bar.tsx b/app/javascript/flavours/glitch/components/status/action_bar.tsx
-index c92f661442..993c02708c 100644
+index c92f661442..008c4d50e3 100644
 --- a/app/javascript/flavours/glitch/components/status/action_bar.tsx
 +++ b/app/javascript/flavours/glitch/components/status/action_bar.tsx
 @@ -6,11 +6,12 @@ import classNames from 'classnames';
@@ -867,15 +867,11 @@ index c92f661442..993c02708c 100644
  
    return (
      <div className={classes.actions}>
-@@ -126,6 +147,12 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
+@@ -126,6 +147,8 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
          {withCounters && <AnimatedNumber value={like.counter ?? 0} />}
        </ToggleButton>
  
-+      <EmojiPickerButton
-+        onPick={handleEmojiPick}
-+        disabled={!canReact}
-+        className={classes.actionsButtonGap}
-+      />
++      <EmojiPickerButton onPick={handleEmojiPick} disabled={!canReact} />
 +
        {isPublic && (
          <ShareIconButton

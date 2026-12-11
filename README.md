@@ -6,7 +6,7 @@ from a stack of ten patches.
 
 - **Base commit**: `.base-commit` — glitch-soc `main`
   `cb3dd4d086c54d9424a68de44429993f47fab96f` (2026-12-10, v5.1.0-alpha.3)
-- **Result**: 10 patches, 470 files changed, +54940 / −283 against that commit
+- **Result**: 10 patches, 470 files changed, +54936 / −283 against that commit
 - **Licence**: AGPL-3.0, like glitch-soc and Mastodon — see [LICENSE](LICENSE)
 
 ## Why this exists
@@ -108,7 +108,7 @@ scripts/check-ruby-syntax.mjs    parse changed Ruby files without Ruby (Prism/WA
 | 4 | `fedi/branding-themes` | 263 | The operator's own customisations: sign-in banner, local-settings page, qrtool decoder, custom modern/gekka/sakura/tangerine UI themes and skins, reject-pattern settings, locale additions, 3 migrations — plus the runtime, lint and spec fixes of deviations 8–10 |
 | 5 | `fedi/compat-overlay` | 11 | Reconciliation with glitch-soc and with the repo's own check suite: Elk footer link, Docker `qrtool` stage, `ja.yml` blurhash strings, `en.json` reaction notification, `eslint.config.mjs`, lint fixes for five files the fork does not otherwise touch, and three upstream specs adjusted for the fork's behaviour and its root-level `domain_blocks.csv` |
 
-Per-patch sizes are 2302/+71−, 1463/+84−, 803/+15−, 49622/+100− and 70/+5−
+Per-patch sizes are 2298/+71−, 1463/+84−, 803/+15−, 49622/+100− and 70/+5−
 (lines added/removed). The split is by feature or customisation, so an upstream
 rebase conflicts on the furthest patch that touches a file. Shared configuration
 that serves more than one feature (`config/settings.yml`, `db/schema.rb`,
