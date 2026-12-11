@@ -1,23 +1,25 @@
-From 8b8c45e03a027a1f4acee61dff755717f89880d0 Mon Sep 17 00:00:00 2001
+From 6821218c18f3956c2370bc5cb7ad0b02c4314631 Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:28:10 +0700
 Subject: [PATCH 05/10] fedi/compat-overlay: upstream-churned files re-applied
- (Elk footer, lint/drag fixes, Dockerfile qrtool, locales, sw-locales rename)
 
+(Elk footer, lint/drag fixes, Dockerfile qrtool, locales, sw-locales rename)
 ---
  Dockerfile                                    | 15 +++++++++++++
+ .../glitch/components/media_gallery.jsx       |  1 +
  .../local_settings/navigation/item/index.jsx  |  1 +
  .../features/ui/components/link_footer.tsx    |  5 +++++
+ .../mastodon/components/media_gallery.jsx     |  1 +
  .../features/ui/components/link_footer.tsx    |  5 +++++
  app/javascript/mastodon/locales/en.json       |  1 +
  config/locales/ja.yml                         |  6 ++++++
  eslint.config.mjs                             |  8 +++++++
  spec/models/form/import_spec.rb               | 21 +++++++++++++++----
  spec/requests/cache_spec.rb                   | 11 +++++++++-
- 9 files changed, 68 insertions(+), 5 deletions(-)
+ 11 files changed, 70 insertions(+), 5 deletions(-)
 
 diff --git a/Dockerfile b/Dockerfile
-index 0d80c25f27..fb6ad049bd 100644
+index 323e673dcd..97b645d198 100644
 --- a/Dockerfile
 +++ b/Dockerfile
 @@ -370,6 +370,19 @@ RUN \
@@ -49,6 +51,18 @@ index 0d80c25f27..fb6ad049bd 100644
  
  RUN \
    ldconfig; \
+diff --git a/app/javascript/flavours/glitch/components/media_gallery.jsx b/app/javascript/flavours/glitch/components/media_gallery.jsx
+index 248e820e84..a634f61282 100644
+--- a/app/javascript/flavours/glitch/components/media_gallery.jsx
++++ b/app/javascript/flavours/glitch/components/media_gallery.jsx
+@@ -227,6 +227,7 @@ class MediaGallery extends PureComponent {
+     autoplay: PropTypes.bool,
+     onToggleVisibility: PropTypes.func,
+     matchedFilters: PropTypes.arrayOf(PropTypes.string),
++    showSpoilerButton: PropTypes.bool,
+   };
+ 
+   state = {
 diff --git a/app/javascript/flavours/glitch/features/local_settings/navigation/item/index.jsx b/app/javascript/flavours/glitch/features/local_settings/navigation/item/index.jsx
 index ad5e36b19d..ac21dae3cc 100644
 --- a/app/javascript/flavours/glitch/features/local_settings/navigation/item/index.jsx
@@ -77,6 +91,18 @@ index db2c439bcf..3c998647db 100644
            {context !== 'about' && (
              <li>
                <Link to='/about' target={multiColumn ? '_blank' : undefined}>
+diff --git a/app/javascript/mastodon/components/media_gallery.jsx b/app/javascript/mastodon/components/media_gallery.jsx
+index ec5b63086a..2794d6b356 100644
+--- a/app/javascript/mastodon/components/media_gallery.jsx
++++ b/app/javascript/mastodon/components/media_gallery.jsx
+@@ -227,6 +227,7 @@ class MediaGallery extends PureComponent {
+     autoplay: PropTypes.bool,
+     onToggleVisibility: PropTypes.func,
+     matchedFilters: PropTypes.arrayOf(PropTypes.string),
++    showSpoilerButton: PropTypes.bool,
+   };
+ 
+   state = {
 diff --git a/app/javascript/mastodon/features/ui/components/link_footer.tsx b/app/javascript/mastodon/features/ui/components/link_footer.tsx
 index 6ed93cfe7a..3b773eb078 100644
 --- a/app/javascript/mastodon/features/ui/components/link_footer.tsx
@@ -94,10 +120,10 @@ index 6ed93cfe7a..3b773eb078 100644
              <li>
                <Link to='/about' target={multiColumn ? '_blank' : undefined}>
 diff --git a/app/javascript/mastodon/locales/en.json b/app/javascript/mastodon/locales/en.json
-index 1f05ccf55c..34195b4aba 100644
+index 916b2af387..70be26691c 100644
 --- a/app/javascript/mastodon/locales/en.json
 +++ b/app/javascript/mastodon/locales/en.json
-@@ -1045,6 +1045,7 @@
+@@ -1039,6 +1039,7 @@
    "notification.moderation_warning.action_suspend": "Your account has been suspended.",
    "notification.own_poll": "Your poll has ended",
    "notification.poll": "A poll you voted in has ended",
@@ -106,10 +132,10 @@ index 1f05ccf55c..34195b4aba 100644
    "notification.reblog": "{name} boosted your post",
    "notification.reblog.name_and_others_with_link": "{name} and <a>{count, plural, one {# other} other {# others}}</a> boosted your post",
 diff --git a/config/locales/ja.yml b/config/locales/ja.yml
-index f0888f7972..0fe996fbef 100644
+index 789cb2670f..4c03936ac8 100644
 --- a/config/locales/ja.yml
 +++ b/config/locales/ja.yml
-@@ -861,6 +861,12 @@ ja:
+@@ -887,6 +887,12 @@ ja:
            none: 誰にも許可しない
            open: 誰でも登録可
          warning_hint: モデレーションチームがスパムや悪意のある登録を迅速に処理できる自信がない限り、サインアップを承認制にすることをお勧めします。
@@ -121,7 +147,7 @@ index f0888f7972..0fe996fbef 100644
 +        title: 拒否パターン
        security:
          authorized_fetch: 連合サーバーによる署名なしでの情報取得を拒否する
-         authorized_fetch_overridden_hint: この設定は環境変数で指定されているため、ここでは変更できません。
+         authorized_fetch_hint: 外部サーバーがこのサーバーからコンテンツを取得する際に、どの条件で認証を求めるかを設定します。
 diff --git a/eslint.config.mjs b/eslint.config.mjs
 index d913c0b5ef..7347b76389 100644
 --- a/eslint.config.mjs

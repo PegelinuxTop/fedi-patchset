@@ -1,9 +1,9 @@
-From 0b8eafd8e36d4fc4c00dc8147c9dce4eae4086ec Mon Sep 17 00:00:00 2001
+From 5ec844a6f918226755e4f8499bd52158323d207b Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Mon, 26 Oct 2026 06:19:26 +0700
 Subject: [PATCH 08/10] feat(search): add ParadedbQueryTransformer and
- StatusesParadedbSearchService
 
+StatusesParadedbSearchService
 ---
  app/lib/paradedb_query_transformer.rb         | 193 ++++++++++++++++++
  .../statuses_paradedb_search_service.rb       |  55 +++++

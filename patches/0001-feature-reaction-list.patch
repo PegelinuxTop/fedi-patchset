@@ -1,9 +1,9 @@
-From 8a2f07003fddfa28f0941ffc50fda705fffc524e Mon Sep 17 00:00:00 2001
+From baf1c6a35b6f92f8454b20cf83ba40ce4d00c881 Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:07:08 +0700
 Subject: [PATCH 01/10] feature/reaction-list: emoji reactions backend +
- frontend (Essem, rebased onto latest glitch-soc)
 
+frontend (Essem, rebased onto latest glitch-soc)
 ---
  .env.production.sample                        |   3 +
  .../api/v1/statuses/reactions_controller.rb   | 112 +++++++++++
@@ -16,7 +16,7 @@ Subject: [PATCH 01/10] feature/reaction-list: emoji reactions backend +
  .../flavours/glitch/api_types/statuses.ts     |   4 +
  .../glitch/components/account/index.tsx       |  24 ++-
  .../glitch/components/avatar_overlay.tsx      |  61 ++++--
- .../glitch/components/status/action_bar.tsx   |  32 +++-
+ .../glitch/components/status/action_bar.tsx   |  29 ++-
  .../glitch/components/status/index.tsx        |   8 +
  .../glitch/components/status/meta.tsx         |   9 +
  .../glitch/components/status/reactions.tsx    | 127 +++++++++++++
@@ -98,7 +98,7 @@ Subject: [PATCH 01/10] feature/reaction-list: emoji reactions backend +
  spec/models/status_reaction_spec.rb           |   3 +
  .../api/v1/statuses/reactions_spec.rb         | 153 +++++++++++++++
  .../api/web/push_subscriptions_spec.rb        |   1 +
- 93 files changed, 2304 insertions(+), 72 deletions(-)
+ 93 files changed, 2302 insertions(+), 71 deletions(-)
  create mode 100644 app/controllers/api/v1/statuses/reactions_controller.rb
  create mode 100644 app/javascript/flavours/glitch/api_types/reaction.ts
  create mode 100644 app/javascript/flavours/glitch/components/status/reactions.tsx
@@ -803,37 +803,41 @@ index 2aef355f7e..36b8c9f11e 100644
    );
  };
 diff --git a/app/javascript/flavours/glitch/components/status/action_bar.tsx b/app/javascript/flavours/glitch/components/status/action_bar.tsx
-index 22188778f8..3a932c82af 100644
+index c92f661442..993c02708c 100644
 --- a/app/javascript/flavours/glitch/components/status/action_bar.tsx
 +++ b/app/javascript/flavours/glitch/components/status/action_bar.tsx
-@@ -6,12 +6,15 @@ import classNames from 'classnames';
+@@ -6,11 +6,12 @@ import classNames from 'classnames';
  
- import { DotsThreeIcon, ShareNetworkIcon } from '@phosphor-icons/react';
+ import { DotsThreeIcon } from '@phosphor-icons/react';
  
--import { statusInteraction } from '@/flavours/glitch/actions/interactions';
-+import {
-+  addReaction,
-+  statusInteraction,
-+} from '@/flavours/glitch/actions/interactions';
++import { addReaction } from '@/flavours/glitch/actions/interactions';
  import { fetchStatus } from '@/flavours/glitch/actions/statuses';
  import { useCurrentAccountId } from '@/flavours/glitch/hooks/useAccountId';
  import { useDismissible } from '@/flavours/glitch/hooks/useDismissible';
- import { useAccountStatus } from '@/flavours/glitch/hooks/useStatus';
+ import { useAccountStatus, useStatus } from '@/flavours/glitch/hooks/useStatus';
 -import { quickBoosting } from '@/flavours/glitch/initial_state';
 +import { maxReactions, quickBoosting } from '@/flavours/glitch/initial_state';
  import type {
    AccountStatusShape,
    StatusShape,
-@@ -23,6 +26,8 @@ import {
+@@ -22,6 +23,8 @@ import {
  
  import { AnimatedNumber } from '../animated_number';
  import { Button, IconButton, ToggleButton, ToggleIconButton } from '../button';
-+import type { OnEmojiPick } from '../emoji/picker';
 +import { EmojiPickerButton, emojiToString } from '../emoji/picker';
++import type { OnEmojiPick } from '../emoji/picker';
  import { Icon } from '../icon';
  import {
    Menu,
-@@ -107,12 +112,29 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
+@@ -63,6 +66,7 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
+   const { reply, like, bookmark } = useStatusIcons(statusId);
+ 
+   const currentAccountId = useCurrentAccountId();
++  const dispatch = useAppDispatch();
+ 
+   const [likeBurst, setLikeBurst] = useState(false);
+ 
+@@ -86,12 +90,29 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
      [],
    );
  
@@ -863,7 +867,7 @@ index 22188778f8..3a932c82af 100644
  
    return (
      <div className={classes.actions}>
-@@ -147,6 +169,12 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
+@@ -126,6 +147,12 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
          {withCounters && <AnimatedNumber value={like.counter ?? 0} />}
        </ToggleButton>
  
@@ -874,13 +878,13 @@ index 22188778f8..3a932c82af 100644
 +      />
 +
        {isPublic && (
-         <IconButton
+         <ShareIconButton
            size='sm'
 diff --git a/app/javascript/flavours/glitch/components/status/index.tsx b/app/javascript/flavours/glitch/components/status/index.tsx
-index e65705cc39..cf0151c940 100644
+index c625c7f5b3..0a4be4f582 100644
 --- a/app/javascript/flavours/glitch/components/status/index.tsx
 +++ b/app/javascript/flavours/glitch/components/status/index.tsx
-@@ -32,6 +32,7 @@ import {
+@@ -30,6 +30,7 @@ import type { StatusHandlers } from './hooks';
  import { StatusMeta } from './meta';
  import { StatusPrepend } from './prepend';
  import { StatusQuote } from './quote';
@@ -888,7 +892,7 @@ index e65705cc39..cf0151c940 100644
  import classes from './styles.module.scss';
  import { TranslateButton } from './translate';
  import type {
-@@ -272,6 +273,13 @@ export const Status: React.FC<StatusProps> = ({
+@@ -267,6 +268,13 @@ export const Status: React.FC<StatusProps> = ({
  
            {(variant === 'page' || (showActions && !isQuotedPost)) && (
              <footer>
@@ -924,7 +928,7 @@ index ac150788e2..cf68e4dcb1 100644
    );
 diff --git a/app/javascript/flavours/glitch/components/status/reactions.tsx b/app/javascript/flavours/glitch/components/status/reactions.tsx
 new file mode 100644
-index 0000000000..578c711bab
+index 0000000000..b091aac6eb
 --- /dev/null
 +++ b/app/javascript/flavours/glitch/components/status/reactions.tsx
 @@ -0,0 +1,127 @@
@@ -933,8 +937,8 @@ index 0000000000..578c711bab
 +
 +import classNames from 'classnames';
 +
-+import type { AnimatedProps } from '@react-spring/web';
 +import { animated, useTransition } from '@react-spring/web';
++import type { AnimatedProps } from '@react-spring/web';
 +
 +import {
 +  addReaction,
@@ -1180,7 +1184,7 @@ index ec0d63e259..5a704d0251 100644
          <NotificationSeveredRelationships
 diff --git a/app/javascript/flavours/glitch/features/notifications_v2/components/notification_reaction.tsx b/app/javascript/flavours/glitch/features/notifications_v2/components/notification_reaction.tsx
 new file mode 100644
-index 0000000000..31235e2913
+index 0000000000..109e319065
 --- /dev/null
 +++ b/app/javascript/flavours/glitch/features/notifications_v2/components/notification_reaction.tsx
 @@ -0,0 +1,107 @@
@@ -1201,8 +1205,8 @@ index 0000000000..31235e2913
 +import type { NotificationGroupReaction } from 'flavours/glitch/models/notification_group';
 +import { useAppSelector } from 'flavours/glitch/store';
 +
-+import type { LabelRenderer } from './notification_group_with_status';
 +import { NotificationGroupWithStatus } from './notification_group_with_status';
++import type { LabelRenderer } from './notification_group_with_status';
 +
 +export const NotificationReaction: React.FC<{
 +  notification: NotificationGroupReaction;
@@ -3310,7 +3314,7 @@ index 0000000000..fa30d708ea
 +
 +<%= render 'status', status: @status %>
 diff --git a/app/views/settings/preferences/appearance/show.html.haml b/app/views/settings/preferences/appearance/show.html.haml
-index fd9739054f..90c93fff7a 100644
+index c0432dbaec..3de35b6402 100644
 --- a/app/views/settings/preferences/appearance/show.html.haml
 +++ b/app/views/settings/preferences/appearance/show.html.haml
 @@ -95,6 +95,9 @@
@@ -3324,7 +3328,7 @@ index fd9739054f..90c93fff7a 100644
  
      .fields-group
 diff --git a/app/views/settings/preferences/notifications/show.html.haml b/app/views/settings/preferences/notifications/show.html.haml
-index 0ea75dd924..13b9a124bc 100644
+index c6e5609e6f..37eb55b6cb 100644
 --- a/app/views/settings/preferences/notifications/show.html.haml
 +++ b/app/views/settings/preferences/notifications/show.html.haml
 @@ -17,6 +17,7 @@
@@ -3397,7 +3401,7 @@ index 9e943133bd..c1bbd03f15 100644
          trending_status: New trending post requires review
          trending_tag: New trending tag requires review
 diff --git a/config/routes/api.rb b/config/routes/api.rb
-index 6ae7a25a8a..cd4bd0ce18 100644
+index c713e7708d..000d24c2df 100644
 --- a/config/routes/api.rb
 +++ b/config/routes/api.rb
 @@ -15,6 +15,7 @@ namespace :api, format: false do

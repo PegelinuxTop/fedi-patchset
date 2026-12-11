@@ -1,15 +1,15 @@
-From 14da8e8d13ad6447c2f50a065b5a53ddd7440932 Mon Sep 17 00:00:00 2001
+From f24cf9a75c14b25d2f20dad8094fa2f17171ba02 Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Mon, 26 Oct 2026 06:19:41 +0700
 Subject: [PATCH 10/10] build(docker): update docker-compose with ParadeDB
- postgres image instructions
 
+postgres image instructions
 ---
  docker-compose.yml | 5 +++++
  1 file changed, 5 insertions(+)
 
 diff --git a/docker-compose.yml b/docker-compose.yml
-index 99ae2ce8e0..5ec90392ef 100644
+index 94c4fe13eb..02c7056a66 100644
 --- a/docker-compose.yml
 +++ b/docker-compose.yml
 @@ -4,7 +4,12 @@

@@ -1,9 +1,9 @@
-From e29ffd7546d52a081ddc54f7bb2fdcc77c4a269a Mon Sep 17 00:00:00 2001
+From 66e887197bf897370fc3a63a7b3f64fd98119e62 Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Mon, 26 Oct 2026 06:19:18 +0700
 Subject: [PATCH 07/10] feat(search): add status_search_documents table,
- worker, and sync hooks for ParadeDB
 
+worker, and sync hooks for ParadeDB
 ---
  .../concerns/account/statuses_search.rb       | 12 +++-
  app/models/concerns/status/search_concern.rb  | 16 +++++

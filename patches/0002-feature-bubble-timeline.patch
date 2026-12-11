@@ -1,9 +1,9 @@
-From aae00586b182b5b6b81ac9abb7a39dc41bf73ec5 Mon Sep 17 00:00:00 2001
+From d42ad62e7e026875d2c436d56485e1503d38c984 Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:07:48 +0700
 Subject: [PATCH 02/10] feature/bubble-timeline: bubble domains, timeline +
- settings (Essem, rebased onto latest glitch-soc)
 
+settings (Essem, rebased onto latest glitch-soc)
 ---
  .../admin/bubble_domains_controller.rb        |  49 +++++
  .../v1/instances/bubble_domains_controller.rb |  35 ++++
@@ -1032,7 +1032,7 @@ index 6248bd9587..c39619b8df 100644
    DIRECT: DirectTimeline,
    FAVOURITES: FavouritedStatuses,
 diff --git a/app/javascript/flavours/glitch/features/ui/index.jsx b/app/javascript/flavours/glitch/features/ui/index.jsx
-index a2508b5209..d729ab6d08 100644
+index 362d7700c1..f7bfc2c6a0 100644
 --- a/app/javascript/flavours/glitch/features/ui/index.jsx
 +++ b/app/javascript/flavours/glitch/features/ui/index.jsx
 @@ -52,6 +52,7 @@ import {
@@ -1043,7 +1043,7 @@ index a2508b5209..d729ab6d08 100644
    Reblogs,
    Favourites,
    DirectTimeline,
-@@ -222,6 +223,7 @@ class SwitchingColumnsArea extends PureComponent {
+@@ -224,6 +225,7 @@ class SwitchingColumnsArea extends PureComponent {
              <Redirect from='/timelines/public/local' to={redirectWithoutFocusing('/public/local')} exact />
              <WrappedRoute path='/public' exact component={Firehose} componentParams={{ feedType: 'public' }} content={children} />
              <WrappedRoute path='/public/local' exact component={Firehose} componentParams={{ feedType: 'community' }} content={children} />
@@ -1051,7 +1051,7 @@ index a2508b5209..d729ab6d08 100644
              <WrappedRoute path='/public/remote' exact component={Firehose} componentParams={{ feedType: 'public:remote' }} content={children} />
              <WrappedRoute path={['/conversations', '/timelines/direct']} component={DirectTimeline} content={children} />
              <WrappedRoute path='/tags/:id' component={HashtagTimeline} content={children} />
-@@ -258,6 +260,7 @@ class SwitchingColumnsArea extends PureComponent {
+@@ -260,6 +262,7 @@ class SwitchingColumnsArea extends PureComponent {
              <WrappedRoute path={['/accounts/:id/following', '/users/:acct/following', '/@:acct/following']} component={Following} content={children} />
              <WrappedRoute path={['/@:acct/media', '/accounts/:id/media']} component={AccountGallery} content={children} />
              <WrappedRoute path='/@:acct/:statusId' exact component={Status} content={children} />
@@ -1141,10 +1141,10 @@ index 0000000000..6a5b486862
 +<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M580-120q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-80q17 0 28.5-11.5T620-240q0-17-11.5-28.5T580-280q-17 0-28.5 11.5T540-240q0 17 11.5 28.5T580-200Zm80-200q-92 0-156-64t-64-156q0-92 64-156t156-64q92 0 156 64t64 156q0 92-64 156t-156 64Zm0-80q59 0 99.5-40.5T800-620q0-59-40.5-99.5T660-760q-59 0-99.5 40.5T520-620q0 59 40.5 99.5T660-480ZM280-240q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47Zm0-80q33 0 56.5-23.5T360-400q0-33-23.5-56.5T280-480q-33 0-56.5 23.5T200-400q0 33 23.5 56.5T280-320Zm300 80Zm80-380ZM280-400Z"/></svg>
 \ No newline at end of file
 diff --git a/app/models/account.rb b/app/models/account.rb
-index 410cbf1c6c..d5aa4d481a 100644
+index 1d1e6541e6..ae78164ec5 100644
 --- a/app/models/account.rb
 +++ b/app/models/account.rb
-@@ -171,7 +171,13 @@ class Account < ApplicationRecord
+@@ -170,7 +170,13 @@ class Account < ApplicationRecord
    scope :by_recent_activity, -> { left_joins(:user, :account_stat).order(coalesced_activity_timestamps.desc).order(id: :desc) }
    scope :by_domain_and_subdomains, ->(domain) { where(domain: Instance.by_domain_and_subdomains(domain).select(:domain)) }
    scope :not_excluded_by_account, ->(account) { where.not(id: account.excluded_from_timeline_account_ids) }
@@ -1639,7 +1639,7 @@ index 376c8faea9..1d4cefc188 100644
        = f.input :remote_topic_feed_access,
                  collection: f.object.class::FEED_ACCESS_MODES,
 diff --git a/config/locales/en.yml b/config/locales/en.yml
-index 0d6acfe2dd..54e8215968 100644
+index 66322c5ef1..ecbf846401 100644
 --- a/config/locales/en.yml
 +++ b/config/locales/en.yml
 @@ -407,6 +407,16 @@ en:

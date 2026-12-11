@@ -1,9 +1,9 @@
-From 99580e7a343640074d70bba3bd66183d22803c8e Mon Sep 17 00:00:00 2001
+From 0a1e72cb46d3d4163972ef7b0adbdf2044b1f95a Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:18:58 +0700
 Subject: [PATCH 04/10] fedi/branding-themes: sign-in banner, footers, custom
- themes, skins (fedi.my.id, rebased onto latest glitch-soc)
 
+themes, skins (fedi.my.id, rebased onto latest glitch-soc)
 ---
  .github/workflows/build-container-image.yml   |   18 +-
  .github/workflows/build-nightly.yml           |   10 +-
@@ -582,10 +582,10 @@ index 0000000000..6c6486457d
 @@ -0,0 +1 @@
 +app/javascript/styles/modern.scss
 diff --git a/Gemfile.lock b/Gemfile.lock
-index f835a9356c..4f7ce52666 100644
+index be8256eb62..c6ddc0d29d 100644
 --- a/Gemfile.lock
 +++ b/Gemfile.lock
-@@ -944,7 +944,20 @@ GEM
+@@ -945,7 +945,20 @@ GEM
      zeitwerk (2.8.3)
  
  PLATFORMS
@@ -653,7 +653,7 @@ index 76bc2b18ad..7ca57bc2e5 100644
    def index
      cache_even_if_authenticated! unless disallow_unauthenticated_api_access?
 diff --git a/app/javascript/flavours/glitch/components/icon_button.tsx b/app/javascript/flavours/glitch/components/icon_button.tsx
-index a3768feda4..89e334c8a7 100644
+index 65d8b1046c..4073ca780d 100644
 --- a/app/javascript/flavours/glitch/components/icon_button.tsx
 +++ b/app/javascript/flavours/glitch/components/icon_button.tsx
 @@ -124,7 +124,7 @@ export const IconButton = forwardRef<HTMLButtonElement, Props>(
@@ -2844,13 +2844,13 @@ index 0000000000..d00e3411ff
 +}
 diff --git a/app/javascript/flavours/glitch/styles/mastodon-modern/theme/index.scss b/app/javascript/flavours/glitch/styles/mastodon-modern/theme/index.scss
 new file mode 100644
-index 0000000000..5b73d4cb36
+index 0000000000..0586459e6b
 --- /dev/null
 +++ b/app/javascript/flavours/glitch/styles/mastodon-modern/theme/index.scss
 @@ -0,0 +1,15 @@
-+@use './_base' as base;
-+@use './_dark' as dark;
-+@use './_light' as light;
++@use './base' as base;
++@use './dark' as dark;
++@use './light' as light;
 +
 +:root {
 +  @include base.palette;
@@ -9198,7 +9198,7 @@ index e4d21da627..c5bf7b1366 100644
              </Sparklines>
            )}
 diff --git a/app/javascript/mastodon/components/icon_button.tsx b/app/javascript/mastodon/components/icon_button.tsx
-index 9f64a257f0..93aa737814 100644
+index eec74ef04b..6ba0ea46b0 100644
 --- a/app/javascript/mastodon/components/icon_button.tsx
 +++ b/app/javascript/mastodon/components/icon_button.tsx
 @@ -119,7 +119,7 @@ export const IconButton = forwardRef<HTMLButtonElement, Props>(
@@ -16030,13 +16030,13 @@ index 0000000000..ecae669f35
 +}
 diff --git a/app/javascript/styles/contrast-modern/theme/index.scss b/app/javascript/styles/contrast-modern/theme/index.scss
 new file mode 100644
-index 0000000000..5b73d4cb36
+index 0000000000..0586459e6b
 --- /dev/null
 +++ b/app/javascript/styles/contrast-modern/theme/index.scss
 @@ -0,0 +1,15 @@
-+@use './_base' as base;
-+@use './_dark' as dark;
-+@use './_light' as light;
++@use './base' as base;
++@use './dark' as dark;
++@use './light' as light;
 +
 +:root {
 +  @include base.palette;
@@ -16196,13 +16196,13 @@ index 0000000000..bf871d4b49
 +}
 diff --git a/app/javascript/styles/mastodon-birdsite/theme/index.scss b/app/javascript/styles/mastodon-birdsite/theme/index.scss
 new file mode 100644
-index 0000000000..5b73d4cb36
+index 0000000000..0586459e6b
 --- /dev/null
 +++ b/app/javascript/styles/mastodon-birdsite/theme/index.scss
 @@ -0,0 +1,15 @@
-+@use './_base' as base;
-+@use './_dark' as dark;
-+@use './_light' as light;
++@use './base' as base;
++@use './dark' as dark;
++@use './light' as light;
 +
 +:root {
 +  @include base.palette;
@@ -17186,13 +17186,13 @@ index 0000000000..acef1cad7e
 +}
 diff --git a/app/javascript/styles/mastodon-light-modern/theme/index.scss b/app/javascript/styles/mastodon-light-modern/theme/index.scss
 new file mode 100644
-index 0000000000..5b73d4cb36
+index 0000000000..0586459e6b
 --- /dev/null
 +++ b/app/javascript/styles/mastodon-light-modern/theme/index.scss
 @@ -0,0 +1,15 @@
-+@use './_base' as base;
-+@use './_dark' as dark;
-+@use './_light' as light;
++@use './base' as base;
++@use './dark' as dark;
++@use './light' as light;
 +
 +:root {
 +  @include base.palette;
@@ -17307,13 +17307,13 @@ index 0000000000..e1d6ab74df
 +}
 diff --git a/app/javascript/styles/mastodon-modern/theme/index.scss b/app/javascript/styles/mastodon-modern/theme/index.scss
 new file mode 100644
-index 0000000000..5b73d4cb36
+index 0000000000..0586459e6b
 --- /dev/null
 +++ b/app/javascript/styles/mastodon-modern/theme/index.scss
 @@ -0,0 +1,15 @@
-+@use './_base' as base;
-+@use './_dark' as dark;
-+@use './_light' as light;
++@use './base' as base;
++@use './dark' as dark;
++@use './light' as light;
 +
 +:root {
 +  @include base.palette;
@@ -17743,10 +17743,10 @@ index 0000000000..d78b7e2a99
 +  @include light.tokens;
 +}
 diff --git a/app/javascript/styles/mastodon/admin.scss b/app/javascript/styles/mastodon/admin.scss
-index 60f85e9deb..7915bc1921 100644
+index 11cbdd3cdf..cc52a1f2c2 100644
 --- a/app/javascript/styles/mastodon/admin.scss
 +++ b/app/javascript/styles/mastodon/admin.scss
-@@ -1544,12 +1544,17 @@ a.sparkline {
+@@ -1538,12 +1538,17 @@ a.sparkline {
        font-weight: bold;
        padding: 11px 10px;
        white-space: nowrap;
@@ -30677,13 +30677,13 @@ index 0000000000..271ed4864b
 +}
 diff --git a/app/javascript/styles/tangerineui-cherry/theme/index.scss b/app/javascript/styles/tangerineui-cherry/theme/index.scss
 new file mode 100644
-index 0000000000..5b73d4cb36
+index 0000000000..0586459e6b
 --- /dev/null
 +++ b/app/javascript/styles/tangerineui-cherry/theme/index.scss
 @@ -0,0 +1,15 @@
-+@use './_base' as base;
-+@use './_dark' as dark;
-+@use './_light' as light;
++@use './base' as base;
++@use './dark' as dark;
++@use './light' as light;
 +
 +:root {
 +  @include base.palette;
@@ -40481,13 +40481,13 @@ index 0000000000..aa5c558b50
 +}
 diff --git a/app/javascript/styles/tangerineui-purple/theme/index.scss b/app/javascript/styles/tangerineui-purple/theme/index.scss
 new file mode 100644
-index 0000000000..5b73d4cb36
+index 0000000000..0586459e6b
 --- /dev/null
 +++ b/app/javascript/styles/tangerineui-purple/theme/index.scss
 @@ -0,0 +1,15 @@
-+@use './_base' as base;
-+@use './_dark' as dark;
-+@use './_light' as light;
++@use './base' as base;
++@use './dark' as dark;
++@use './light' as light;
 +
 +:root {
 +  @include base.palette;
@@ -50284,13 +50284,13 @@ index 0000000000..8e48c7e6bd
 +}
 diff --git a/app/javascript/styles/tangerineui/theme/index.scss b/app/javascript/styles/tangerineui/theme/index.scss
 new file mode 100644
-index 0000000000..5b73d4cb36
+index 0000000000..0586459e6b
 --- /dev/null
 +++ b/app/javascript/styles/tangerineui/theme/index.scss
 @@ -0,0 +1,15 @@
-+@use './_base' as base;
-+@use './_dark' as dark;
-+@use './_light' as light;
++@use './base' as base;
++@use './dark' as dark;
++@use './light' as light;
 +
 +:root {
 +  @include base.palette;

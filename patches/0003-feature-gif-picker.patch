@@ -1,9 +1,9 @@
-From 41f37549bd57548ea3b15bc42eab20cd8e2cf8da Mon Sep 17 00:00:00 2001
+From ed34d057d76c6203452943e2ff732fade8521eda Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:17:31 +0700
 Subject: [PATCH 03/10] feature/gif-picker: Tenor/Klipy GIF search (Essem,
- rebased onto latest glitch-soc)
 
+rebased onto latest glitch-soc)
 ---
  .env.production.sample                        |   3 +
  app/controllers/api/v1/gifs_controller.rb     |  26 +++
@@ -712,10 +712,10 @@ index c8e0613769..94f0dab398 100644
      const do_not_federate = !!action.status.get('local_only');
      let text = action.raw_text || unescapeHTML(expandMentions(action.status));
 diff --git a/app/javascript/flavours/glitch/styles/mastodon/components.scss b/app/javascript/flavours/glitch/styles/mastodon/components.scss
-index 96bc0f4cb4..0b68f6efeb 100644
+index 93afd649b0..d24007b00a 100644
 --- a/app/javascript/flavours/glitch/styles/mastodon/components.scss
 +++ b/app/javascript/flavours/glitch/styles/mastodon/components.scss
-@@ -668,6 +668,14 @@ body > [data-popover-placement] {
+@@ -663,6 +663,14 @@ body > [data-popover-placement] {
    &-spacer {
      flex-grow: 1;
    }
@@ -730,7 +730,7 @@ index 96bc0f4cb4..0b68f6efeb 100644
  }
  
  .detailed-status__meta {
-@@ -2712,6 +2720,10 @@ a.status-card {
+@@ -2688,6 +2696,10 @@ a.status-card {
    text-align: center;
  }
  
@@ -741,7 +741,7 @@ index 96bc0f4cb4..0b68f6efeb 100644
  .column-settings {
    display: flex;
    flex-direction: column;
-@@ -7021,7 +7033,8 @@ noscript {
+@@ -6991,7 +7003,8 @@ noscript {
      }
    }
  
@@ -751,7 +751,7 @@ index 96bc0f4cb4..0b68f6efeb 100644
      margin-top: 30px;
      border: 1px solid var(--color-border-primary);
      border-radius: 4px;
-@@ -7529,6 +7542,10 @@ noscript {
+@@ -7496,6 +7509,10 @@ noscript {
      color: var(--color-text-favourite-highlight);
    }
  
@@ -762,7 +762,7 @@ index 96bc0f4cb4..0b68f6efeb 100644
    &--reblog &__icon {
      color: var(--color-text-success);
    }
-@@ -7706,6 +7723,7 @@ noscript {
+@@ -7670,6 +7687,7 @@ noscript {
  
    .status__content,
    .status__action-bar,
@@ -796,7 +796,7 @@ index 0000000000..eb82d8c630
 +<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm240-160h60v-240h-60v240Zm-160 0h80q17 0 28.5-11.5T400-400v-80h-60v60h-40v-120h100v-20q0-17-11.5-28.5T360-600h-80q-17 0-28.5 11.5T240-560v160q0 17 11.5 28.5T280-360Zm280 0h60v-80h80v-60h-80v-40h120v-60H560v240ZM200-200v-560 560Z"/></svg>
 \ No newline at end of file
 diff --git a/app/lib/content_security_policy.rb b/app/lib/content_security_policy.rb
-index 6ddfd279b8..881b78ed59 100644
+index 63381b4ace..998ab3a04d 100644
 --- a/app/lib/content_security_policy.rb
 +++ b/app/lib/content_security_policy.rb
 @@ -10,7 +10,7 @@ class ContentSecurityPolicy
@@ -1137,7 +1137,7 @@ index 1cc466ffdf..42033b858b 100644
      reaction:
        body: "%{name} reacted to your post:"
 diff --git a/config/routes/api.rb b/config/routes/api.rb
-index cd4bd0ce18..0d91c965b6 100644
+index 000d24c2df..dbf98322b0 100644
 --- a/config/routes/api.rb
 +++ b/config/routes/api.rb
 @@ -107,6 +107,7 @@ namespace :api, format: false do
