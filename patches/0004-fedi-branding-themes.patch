@@ -1,4 +1,4 @@
-From 4d2f7be29fd64612c09c0590b261af7a7094a38d Mon Sep 17 00:00:00 2001
+From 7bb9b0c3cdc2f8ebb83ce51cc7b5fd10961680ab Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:18:58 +0700
 Subject: [PATCH 04/10] fedi/branding-themes: sign-in banner, footers, custom
@@ -6,7 +6,7 @@ Subject: [PATCH 04/10] fedi/branding-themes: sign-in banner, footers, custom
 themes, skins (fedi.my.id, rebased onto latest glitch-soc)
 ---
  .github/workflows/build-container-image.yml   |   18 +-
- .github/workflows/build-nightly.yml           |   26 +-
+ .github/workflows/build-nightly.yml           |   35 +-
  .gitignore                                    |    6 +
  .stylelintignore                              |    1 +
  Gemfile.lock                                  |   13 +
@@ -268,7 +268,7 @@ themes, skins (fedi.my.id, rebased onto latest glitch-soc)
  streaming/database.js                         |   62 +-
  streaming/redis.js                            |   16 +-
  stylelint.config.js                           |   14 +
- 263 files changed, 49634 insertions(+), 104 deletions(-)
+ 263 files changed, 49641 insertions(+), 106 deletions(-)
  create mode 100644 .stylelintignore
  create mode 100644 app/javascript/flavours/glitch/features/explore/components/author_link.jsx
  create mode 100644 app/javascript/flavours/glitch/features/ui/components/sign_in_banner.jsx
@@ -518,10 +518,10 @@ index 8b18fe1bff..82dfe065c7 100644
      steps:
        - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 diff --git a/.github/workflows/build-nightly.yml b/.github/workflows/build-nightly.yml
-index 9641803d00..de4e6b975e 100644
+index 9641803d00..0c76aed23c 100644
 --- a/.github/workflows/build-nightly.yml
 +++ b/.github/workflows/build-nightly.yml
-@@ -1,17 +1,25 @@
+@@ -1,17 +1,30 @@
  name: Build nightly container image
  on:
    workflow_dispatch:
@@ -533,6 +533,11 @@ index 9641803d00..de4e6b975e 100644
 +  # scheduled run was skipped.
 +  push:
 +    branches: [dev]
++    # Docs-only commits do not change the image.
++    paths-ignore:
++      - '**/*.md'
++      - 'docs/**'
++      - 'LICENSE'
  
  permissions:
    contents: read
@@ -550,9 +555,12 @@ index 9641803d00..de4e6b975e 100644
      steps:
        - id: version_vars
          env:
-@@ -28,16 +36,16 @@ jobs:
+@@ -26,18 +39,18 @@ jobs:
+     uses: ./.github/workflows/build-container-image.yml
+     with:
        file_to_build: Dockerfile
-       cache: false
+-      cache: false
++      cache: true
        push_to_images: |
 -        ghcr.io/${{ github.repository_owner }}/mastodon
 +        ghcr.io/pegelinuxtop/fedimyid-mastodon
@@ -570,9 +578,12 @@ index 9641803d00..de4e6b975e 100644
      secrets: inherit
  
    build-image-streaming:
-@@ -47,14 +55,14 @@ jobs:
+@@ -45,16 +58,16 @@ jobs:
+     uses: ./.github/workflows/build-container-image.yml
+     with:
        file_to_build: streaming/Dockerfile
-       cache: false
+-      cache: false
++      cache: true
        push_to_images: |
 -        ghcr.io/${{ github.repository_owner }}/mastodon-streaming
 +        ghcr.io/pegelinuxtop/fedimyid-mastodon-streaming
