@@ -1,4 +1,4 @@
-From 0c377bd2e6e3c9a89e800072190b78e529c107b6 Mon Sep 17 00:00:00 2001
+From 4d2f7be29fd64612c09c0590b261af7a7094a38d Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:18:58 +0700
 Subject: [PATCH 04/10] fedi/branding-themes: sign-in banner, footers, custom
@@ -6,7 +6,7 @@ Subject: [PATCH 04/10] fedi/branding-themes: sign-in banner, footers, custom
 themes, skins (fedi.my.id, rebased onto latest glitch-soc)
 ---
  .github/workflows/build-container-image.yml   |   18 +-
- .github/workflows/build-nightly.yml           |   10 +-
+ .github/workflows/build-nightly.yml           |   26 +-
  .gitignore                                    |    6 +
  .stylelintignore                              |    1 +
  Gemfile.lock                                  |   13 +
@@ -268,7 +268,7 @@ themes, skins (fedi.my.id, rebased onto latest glitch-soc)
  streaming/database.js                         |   62 +-
  streaming/redis.js                            |   16 +-
  stylelint.config.js                           |   14 +
- 263 files changed, 49622 insertions(+), 100 deletions(-)
+ 263 files changed, 49634 insertions(+), 104 deletions(-)
  create mode 100644 .stylelintignore
  create mode 100644 app/javascript/flavours/glitch/features/explore/components/author_link.jsx
  create mode 100644 app/javascript/flavours/glitch/features/ui/components/sign_in_banner.jsx
@@ -518,10 +518,30 @@ index 8b18fe1bff..82dfe065c7 100644
      steps:
        - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 diff --git a/.github/workflows/build-nightly.yml b/.github/workflows/build-nightly.yml
-index 9641803d00..0652edda58 100644
+index 9641803d00..de4e6b975e 100644
 --- a/.github/workflows/build-nightly.yml
 +++ b/.github/workflows/build-nightly.yml
-@@ -11,7 +11,7 @@ permissions:
+@@ -1,17 +1,25 @@
+ name: Build nightly container image
+ on:
+   workflow_dispatch:
+-  schedule:
+-    - cron: '0 2 * * *' # run at 2 AM UTC
++  # Every push to dev rebuilds the image, replacing the old nightly cron: the
++  # schedule read this file from the default branch (main), which still carried
++  # glitch-soc's `github.repository == 'glitch-soc/mastodon'` guard, so every
++  # scheduled run was skipped.
++  push:
++    branches: [dev]
+ 
+ permissions:
+   contents: read
+   packages: write
+ 
++concurrency:
++  group: nightly-${{ github.ref }}
++  cancel-in-progress: true
++
  jobs:
    compute-suffix:
      runs-on: ubuntu-26.04
@@ -530,7 +550,7 @@ index 9641803d00..0652edda58 100644
      steps:
        - id: version_vars
          env:
-@@ -28,12 +28,12 @@ jobs:
+@@ -28,16 +36,16 @@ jobs:
        file_to_build: Dockerfile
        cache: false
        push_to_images: |
@@ -545,7 +565,12 @@ index 9641803d00..0652edda58 100644
        tags: |
          type=raw,value=edge
          type=raw,value=nightly
-@@ -47,12 +47,12 @@ jobs:
+-        type=schedule,pattern=${{ needs.compute-suffix.outputs.prerelease }}
++        type=sha,format=short
+     secrets: inherit
+ 
+   build-image-streaming:
+@@ -47,14 +55,14 @@ jobs:
        file_to_build: streaming/Dockerfile
        cache: false
        push_to_images: |
@@ -560,6 +585,9 @@ index 9641803d00..0652edda58 100644
        tags: |
          type=raw,value=edge
          type=raw,value=nightly
+-        type=schedule,pattern=${{ needs.compute-suffix.outputs.prerelease }}
++        type=sha,format=short
+     secrets: inherit
 diff --git a/.gitignore b/.gitignore
 index ee2a312537..c7ff594549 100644
 --- a/.gitignore
