@@ -1,4 +1,4 @@
-From b0f6ccd3963fef4f58460f5d7d552ea21995c675 Mon Sep 17 00:00:00 2001
+From 81e8339cffb66e8af819a0e8b3bd2b1a85cf51b5 Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:07:48 +0700
 Subject: [PATCH 02/10] feature/bubble-timeline: bubble domains, timeline +
@@ -1428,7 +1428,7 @@ index 0000000000..bcb38a8360
 +  end
 +end
 diff --git a/app/services/batched_remove_status_service.rb b/app/services/batched_remove_status_service.rb
-index bac46f9015..4176383116 100644
+index a77c1c3236..74f87a9b25 100644
 --- a/app/services/batched_remove_status_service.rb
 +++ b/app/services/batched_remove_status_service.rb
 @@ -25,10 +25,7 @@ class BatchedRemoveStatusService < BaseService
@@ -1443,7 +1443,7 @@ index bac46f9015..4176383116 100644
  
      # We do not batch all deletes into one to avoid having a long-running
      # transaction lock the database, but we use the delete method instead
-@@ -92,10 +89,12 @@ class BatchedRemoveStatusService < BaseService
+@@ -89,10 +86,12 @@ class BatchedRemoveStatusService < BaseService
  
      pipeline.publish('timeline:public', payload)
      pipeline.publish(status.local? ? 'timeline:public:local' : 'timeline:public:remote', payload)
@@ -1639,7 +1639,7 @@ index 376c8faea9..1d4cefc188 100644
        = f.input :remote_topic_feed_access,
                  collection: f.object.class::FEED_ACCESS_MODES,
 diff --git a/config/locales/en.yml b/config/locales/en.yml
-index 66322c5ef1..ecbf846401 100644
+index d527816765..f448e6d6d1 100644
 --- a/config/locales/en.yml
 +++ b/config/locales/en.yml
 @@ -407,6 +407,16 @@ en:
@@ -1853,10 +1853,10 @@ index 0000000000..79486c2ae0
 +  def down; end
 +end
 diff --git a/db/schema.rb b/db/schema.rb
-index 4b0848d956..49e050a352 100644
+index 880f29d2be..97302b56c5 100644
 --- a/db/schema.rb
 +++ b/db/schema.rb
-@@ -358,6 +358,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_145826) do
+@@ -358,6 +358,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_182613) do
      t.index ["status_id"], name: "index_bookmarks_on_status_id"
    end
  
@@ -1870,7 +1870,7 @@ index 4b0848d956..49e050a352 100644
    create_table "bulk_import_rows", force: :cascade do |t|
      t.bigint "bulk_import_id", null: false
      t.datetime "created_at", null: false
-@@ -1308,10 +1315,42 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_145826) do
+@@ -1308,10 +1315,42 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_182613) do
      t.index ["status_id"], name: "index_status_pins_on_status_id"
    end
  
@@ -1913,7 +1913,7 @@ index 4b0848d956..49e050a352 100644
      t.bigint "reblogs_count", default: 0, null: false
      t.bigint "replies_count", default: 0, null: false
      t.bigint "status_id", null: false
-@@ -1715,6 +1754,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_145826) do
+@@ -1716,6 +1755,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_182613) do
    add_foreign_key "status_edits", "statuses", on_delete: :cascade
    add_foreign_key "status_pins", "accounts", name: "fk_d4cb435b62", on_delete: :cascade
    add_foreign_key "status_pins", "statuses", on_delete: :cascade

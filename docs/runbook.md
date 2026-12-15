@@ -11,7 +11,7 @@ are the ones in [fork-comparison.md](fork-comparison.md) and
 
 | Thing | Where | Notes |
 |---|---|---|
-| the fork's customisations | `PegelinuxTop/fedi-patchset`, `patches/0001..0005` | source of truth; every rebase happens here |
+| the fork's customisations | `PegelinuxTop/fedi-patchset`, `patches/0001..0010` | source of truth; every rebase happens here |
 | the tree you deploy | `PegelinuxTop/fedi.my.id`, branch `dev` | updated by fast-forward only; each sync keeps the previous tip as `backup-<date>` |
 | the image | `ghcr.io/pegelinuxtop/fedi.my.id:latest`, `glitch-<sha12>`, `patchset-<rev7>` | built by `.github/workflows/image.yml` (Actions → Container image) |
 | what is live | `curl -s https://fedi.my.id/api/v2/instance \| jq -r .version` | today that prints `4.8.0-nightly.2026-09-29+glitch.fedimyid` |
@@ -119,7 +119,7 @@ to the build tree:
 ```sh
 cd ~/Workspace/mastodon/fedi-patchset
 scripts/compare-with-fork.sh --result ~/src/fedi-rebase
-# right after a sync this is the mirror check: 0 differing paths, 467/467 preserved
+# right after a sync this is the mirror check: 0 differing paths, 471/471 preserved
 git -C ~/Workspace/mastodon/fedi.my.id rev-parse origin/dev^{tree}   # = the build tree
 ```
 

@@ -1,4 +1,4 @@
-From f492b2d74710481040fdc9b181a0aee5b1630d46 Mon Sep 17 00:00:00 2001
+From 356b6794836dcd46658d73428e0f4f7106a7fc14 Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:28:10 +0700
 Subject: [PATCH 05/10] fedi/compat-overlay: upstream-churned files re-applied
@@ -120,7 +120,7 @@ index 6ed93cfe7a..3b773eb078 100644
              <li>
                <Link to='/about' target={multiColumn ? '_blank' : undefined}>
 diff --git a/app/javascript/mastodon/locales/en.json b/app/javascript/mastodon/locales/en.json
-index 916b2af387..70be26691c 100644
+index 5e837716c5..96fe9c7f1a 100644
 --- a/app/javascript/mastodon/locales/en.json
 +++ b/app/javascript/mastodon/locales/en.json
 @@ -1039,6 +1039,7 @@

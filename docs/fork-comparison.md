@@ -16,14 +16,14 @@ branch as a remote-tracking ref.
 
 ## Which fork ref to compare against
 
-`fedi.my.id@dev` was rebuilt from this series on 2026-10-06: commit `43e2b637c8`,
-whose second parent is the series and whose tree is the verified build tree
-`b473d8b76fe2fb8cd5084e3135a62ea923c2d126`, pushed as a fast-forward over the
-previous dev `b416d280e0` (kept as the branch `backup-20261006`). The default
+`fedi.my.id@dev` is rebuilt from this series on every sync; the latest was
+2026-12-15: commit `e11f8ce481`, whose second parent is the series and whose tree
+is the verified build tree `75c9ee4749`, pushed as a fast-forward over the previous
+dev `302139e99c` (kept as the branch `backup-20261215`). The default
 `--fork-ref origin/dev` therefore compares the result with itself — a **mirror
-check**: 0 differing paths, all 467 fork changes present, all 467 fork-only files
-byte-identical. To reproduce the analysis below, compare against the fork as it was
-before the sync:
+check**: 0 differing paths, all 471 fork changes present, all 471 fork-only files
+byte-identical. To reproduce the analysis below, compare against a fork ref from
+before a sync:
 
 ```sh
 scripts/compare-with-fork.sh --result ~/src/fedi.my.id --fork-ref backup-20261006
@@ -32,10 +32,10 @@ scripts/compare-with-fork.sh --result ~/src/fedi.my.id --fork-ref backup-2026100
 ## Why it cannot be byte-identical (against the pre-sync fork)
 
 The patch set is the fork **rebased onto a newer glitch-soc**. The pre-sync
-`fedi.my.id@dev` (`backup-20261006`) is based on glitch-soc `64e05b4b2e`; this
-series targets `b3877d5b24`. Everything glitch-soc changed in between is therefore
-newer in the result, and files that both sides touched necessarily differ from that
-`dev` in their bytes. What must hold instead is:
+`fedi.my.id@dev` is based on an older glitch-soc than `.base-commit`. Everything
+glitch-soc changed in between is therefore newer in the result, and files that both
+sides touched necessarily differ from that `dev` in their bytes. What must hold
+instead is:
 
 - every file the fork changed since its merge point still differs from that
   pre-fork baseline (customisation present), and
@@ -75,24 +75,24 @@ Exit status 0 means: nothing lost, no path differs for an unexplained reason.
 
 ### Mirror check — against `dev`
 
-`.base-commit` `a0f9055f25`, fork `origin/dev` `6732274087`. Because `dev` *is* the
+`.base-commit` `7eea9fd2e7`, fork `origin/dev` `e11f8ce481`. Because `dev` *is* the
 result, the merge point is the base commit itself and the two trees are identical:
 
 ```
 ==> Inputs
-  result     : ~/src/fedi.my.id (c251d0a970)
-  fork       : fedi.my.id (origin/dev c251d0a970)
-  base       : a0f9055f25 (glitch-soc)
-  merge point: a0f9055f25 (the fork's last glitch-soc merge)
+  result     : ~/src/fedi.my.id (e11f8ce481)
+  fork       : fedi.my.id (origin/dev e11f8ce481)
+  base       : 7eea9fd2e7 (glitch-soc)
+  merge point: 7eea9fd2e7 (the fork's last glitch-soc merge)
 
 ==> Fork changes preserved (fork relative to its merge point)
-  files the fork changed since the merge point : 467
-  still differing in the result                : 467
+  files the fork changed since the merge point : 471
+  still differing in the result                : 471
   ok    no fork change was silently dropped
 
 ==> Fork-only files (glitch-soc did not touch them)
-  count                      : 467
-  byte-identical to the fork : 467
+  count                      : 471
+  byte-identical to the fork : 471
   differing                  : 0
 
 ==> Result vs fork
@@ -103,7 +103,7 @@ result, the merge point is the base commit itself and the two trees are identica
   deviations (not glitch-soc-driven)    : 0
 ```
 
-`467` is the file count of the series itself (the README's "467 files changed"):
+`471` is the file count of the series itself (the README's "471 files changed"):
 because the merge point *is* the base commit, glitch-soc contributes no differences
 of its own, so every path is classified as fork-side — and all of it is
 byte-identical to `dev`. That makes this run a cheap way to prove a rebuild still

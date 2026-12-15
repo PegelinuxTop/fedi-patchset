@@ -5,8 +5,8 @@ on top of a current [glitch-soc](https://github.com/glitch-soc/mastodon) checkou
 from a stack of ten patches.
 
 - **Base commit**: `.base-commit` — glitch-soc `main`
-  `cb3dd4d086c54d9424a68de44429993f47fab96f` (2026-12-10, v5.1.0-alpha.3)
-- **Result**: 10 patches, 470 files changed, +54936 / −283 against that commit
+  `7eea9fd2e73aea600d8fb2d5dd8cd043ebbbbe22` (2026-12-14, v5.1.0-alpha.3)
+- **Result**: 10 patches, 471 files changed, +54977 / −298 against that commit
 - **Licence**: AGPL-3.0, like glitch-soc and Mastodon — see [LICENSE](LICENSE)
 
 ## Why this exists
@@ -81,7 +81,7 @@ branch is reset to the base commit and the series is applied again.
 ```
 .base-commit                     glitch-soc commit the series applies to
 series                           patch order, read by the scripts
-patches/0001..0005-*.patch       the patch series (git format-patch mail files)
+patches/0001..0010-*.patch       the patch series (git format-patch mail files)
 LICENSE                          AGPL-3.0 (glitch-soc / Mastodon)
 README.md                        this file
 docs/runbook.md                  the steps the operator does by hand (rebase, dev, image, deploy, rollback)
@@ -102,14 +102,15 @@ scripts/check-ruby-syntax.mjs    parse changed Ruby files without Ruby (Prism/WA
 
 | # | Patch | Files | Contents |
 |---|-------|-------|----------|
-| 1 | `feature/reaction-list` | 93 | Emoji reactions (TheEssem): status-reaction API, service layer, federation, notifications, reaction list UI, notification/admin settings, 2 migrations + 2 post-migrations |
+| 1 | `feature/reaction-list` | 94 | Emoji reactions (TheEssem): status-reaction API, service layer, federation, notifications, reaction list UI, notification/admin settings, 2 migrations + 2 post-migrations |
 | 2 | `feature/bubble-timeline` | 59 | Bubble timeline (TheEssem): bubble-domain API + admin UI, `BUBBLE` feed and column, streaming channels, fan-out, settings, 3 migrations — plus the fork's per-timeline boost/reply settings wired through fan-out and their specs |
 | 3 | `feature/gif-picker` | 30 | Tenor/Klipy GIF search (TheEssem): GIF API client + picker UI, `gif_search` in the instance serializers, locales |
 | 4 | `fedi/branding-themes` | 263 | The operator's own customisations: sign-in banner, local-settings page, qrtool decoder, custom modern/gekka/sakura/tangerine UI themes and skins, reject-pattern settings, locale additions, 3 migrations — plus the runtime, lint and spec fixes of deviations 8–10 |
 | 5 | `fedi/compat-overlay` | 11 | Reconciliation with glitch-soc and with the repo's own check suite: Elk footer link, Docker `qrtool` stage, `ja.yml` blurhash strings, `en.json` reaction notification, `eslint.config.mjs`, lint fixes for five files the fork does not otherwise touch, and three upstream specs adjusted for the fork's behaviour and its root-level `domain_blocks.csv` |
 
-Per-patch sizes are 2298/+71−, 1463/+84−, 803/+15−, 49622/+100− and 70/+5−
-(lines added/removed). The split is by feature or customisation, so an upstream
+Per-patch sizes are 2339/+86−, 1463/+84−, 803/+15−, 49622/+100− and 70/+5−
+(lines added/removed) for patches 1–5, and 147/+5−, 216/+2−, 276/+0−, 36/+1−
+and 5/+0− for the search patches 6–10. The split is by feature or customisation, so an upstream
 rebase conflicts on the furthest patch that touches a file. Shared configuration
 that serves more than one feature (`config/settings.yml`, `db/schema.rb`,
 `app/models/form/admin_settings.rb`, `config/locales/en.yml`,

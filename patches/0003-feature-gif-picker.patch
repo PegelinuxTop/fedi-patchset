@@ -1,4 +1,4 @@
-From 0a4095c961e5ed796a9015273aef40275b6ed348 Mon Sep 17 00:00:00 2001
+From 023eb0d4faa7c03b410071eceed11d0f24117ffa Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:17:31 +0700
 Subject: [PATCH 03/10] feature/gif-picker: Tenor/Klipy GIF search (Essem,
@@ -712,7 +712,7 @@ index c8e0613769..94f0dab398 100644
      const do_not_federate = !!action.status.get('local_only');
      let text = action.raw_text || unescapeHTML(expandMentions(action.status));
 diff --git a/app/javascript/flavours/glitch/styles/mastodon/components.scss b/app/javascript/flavours/glitch/styles/mastodon/components.scss
-index 93afd649b0..d24007b00a 100644
+index 57fdb26509..2ddbe587fa 100644
 --- a/app/javascript/flavours/glitch/styles/mastodon/components.scss
 +++ b/app/javascript/flavours/glitch/styles/mastodon/components.scss
 @@ -663,6 +663,14 @@ body > [data-popover-placement] {
@@ -741,7 +741,7 @@ index 93afd649b0..d24007b00a 100644
  .column-settings {
    display: flex;
    flex-direction: column;
-@@ -6991,7 +7003,8 @@ noscript {
+@@ -6988,7 +7000,8 @@ noscript {
      }
    }
  
@@ -751,7 +751,7 @@ index 93afd649b0..d24007b00a 100644
      margin-top: 30px;
      border: 1px solid var(--color-border-primary);
      border-radius: 4px;
-@@ -7496,6 +7509,10 @@ noscript {
+@@ -7493,6 +7506,10 @@ noscript {
      color: var(--color-text-favourite-highlight);
    }
  
@@ -762,7 +762,7 @@ index 93afd649b0..d24007b00a 100644
    &--reblog &__icon {
      color: var(--color-text-success);
    }
-@@ -7670,6 +7687,7 @@ noscript {
+@@ -7667,6 +7684,7 @@ noscript {
  
    .status__content,
    .status__action-bar,

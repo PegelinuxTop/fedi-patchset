@@ -1,4 +1,4 @@
-From 36c6694761fc63d2621a62aa75a316a5d1d0e3af Mon Sep 17 00:00:00 2001
+From 0c377bd2e6e3c9a89e800072190b78e529c107b6 Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:18:58 +0700
 Subject: [PATCH 04/10] fedi/branding-themes: sign-in banner, footers, custom
@@ -582,7 +582,7 @@ index 0000000000..6c6486457d
 @@ -0,0 +1 @@
 +app/javascript/styles/modern.scss
 diff --git a/Gemfile.lock b/Gemfile.lock
-index be8256eb62..c6ddc0d29d 100644
+index 329650e2d7..65032e4217 100644
 --- a/Gemfile.lock
 +++ b/Gemfile.lock
 @@ -945,7 +945,20 @@ GEM
@@ -709,10 +709,10 @@ index 9e0d3676ec..f4952ea6e6 100644
      </a>
    </div>
 diff --git a/app/javascript/flavours/glitch/features/account_gallery/components/media_item.tsx b/app/javascript/flavours/glitch/features/account_gallery/components/media_item.tsx
-index c929e1b25a..cf590518c3 100644
+index 94e8c1c691..9f0b4b33c3 100644
 --- a/app/javascript/flavours/glitch/features/account_gallery/components/media_item.tsx
 +++ b/app/javascript/flavours/glitch/features/account_gallery/components/media_item.tsx
-@@ -202,7 +202,7 @@ export const MediaItem: React.FC<{
+@@ -192,7 +192,7 @@ export const MediaItem: React.FC<{
          href={statusUrl}
          onClick={handleClick}
          target='_blank'
@@ -9236,10 +9236,10 @@ index 9e0d3676ec..f4952ea6e6 100644
      </a>
    </div>
 diff --git a/app/javascript/mastodon/features/account_gallery/components/media_item.tsx b/app/javascript/mastodon/features/account_gallery/components/media_item.tsx
-index 0d251ff99f..4a8ca42700 100644
+index 1ebdb73b63..66c2db7746 100644
 --- a/app/javascript/mastodon/features/account_gallery/components/media_item.tsx
 +++ b/app/javascript/mastodon/features/account_gallery/components/media_item.tsx
-@@ -198,7 +198,7 @@ export const MediaItem: React.FC<{
+@@ -188,7 +188,7 @@ export const MediaItem: React.FC<{
          href={`/@${account?.acct}/${statusId}`}
          onClick={handleClick}
          target='_blank'

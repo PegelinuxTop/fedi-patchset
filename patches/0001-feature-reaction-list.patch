@@ -1,4 +1,4 @@
-From b26ceafc05ba5c4410cc34f6b6fc8895d131048f Mon Sep 17 00:00:00 2001
+From ffd1849f90d67924e9b36b2c10c5fc9eaa314c4a Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:07:08 +0700
 Subject: [PATCH 01/10] feature/reaction-list: emoji reactions backend +
@@ -884,7 +884,7 @@ index 3a6c03e18d..4900c49486 100644
        <Popover
          isOpen={open}
 diff --git a/app/javascript/flavours/glitch/components/status/action_bar.tsx b/app/javascript/flavours/glitch/components/status/action_bar.tsx
-index c92f661442..0f41cc3d6e 100644
+index cdc70cf3d1..517116d28b 100644
 --- a/app/javascript/flavours/glitch/components/status/action_bar.tsx
 +++ b/app/javascript/flavours/glitch/components/status/action_bar.tsx
 @@ -6,11 +6,12 @@ import classNames from 'classnames';
@@ -968,7 +968,7 @@ index c92f661442..0f41cc3d6e 100644
          <ShareIconButton
            size='sm'
 diff --git a/app/javascript/flavours/glitch/components/status/index.tsx b/app/javascript/flavours/glitch/components/status/index.tsx
-index c625c7f5b3..0a4be4f582 100644
+index 7e3bb1bc3c..cb7bc84144 100644
 --- a/app/javascript/flavours/glitch/components/status/index.tsx
 +++ b/app/javascript/flavours/glitch/components/status/index.tsx
 @@ -30,6 +30,7 @@ import type { StatusHandlers } from './hooks';
@@ -979,7 +979,7 @@ index c625c7f5b3..0a4be4f582 100644
  import classes from './styles.module.scss';
  import { TranslateButton } from './translate';
  import type {
-@@ -267,6 +268,13 @@ export const Status: React.FC<StatusProps> = ({
+@@ -266,6 +267,13 @@ export const Status: React.FC<StatusProps> = ({
  
            {(variant === 'page' || (showActions && !isQuotedPost)) && (
              <footer>
