@@ -1,4 +1,4 @@
-From 7bb9b0c3cdc2f8ebb83ce51cc7b5fd10961680ab Mon Sep 17 00:00:00 2001
+From 29570711678db6bdd9eb59f89159c941fd9ae00a Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:18:58 +0700
 Subject: [PATCH 04/10] fedi/branding-themes: sign-in banner, footers, custom
@@ -621,10 +621,10 @@ index 0000000000..6c6486457d
 @@ -0,0 +1 @@
 +app/javascript/styles/modern.scss
 diff --git a/Gemfile.lock b/Gemfile.lock
-index 329650e2d7..65032e4217 100644
+index 688a29a71f..a9230c05d3 100644
 --- a/Gemfile.lock
 +++ b/Gemfile.lock
-@@ -945,7 +945,20 @@ GEM
+@@ -946,7 +946,20 @@ GEM
      zeitwerk (2.8.3)
  
  PLATFORMS

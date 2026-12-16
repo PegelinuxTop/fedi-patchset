@@ -1,4 +1,4 @@
-From 06df1b5b6b2bf307fc1616e6de1ae49536bebe4a Mon Sep 17 00:00:00 2001
+From 9ec025982e35fd2d3eec3ab68e17378b7b35bae0 Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:07:48 +0700
 Subject: [PATCH 02/10] feature/bubble-timeline: bubble domains, timeline +
@@ -1700,19 +1700,19 @@ index d527816765..f448e6d6d1 100644
        awaiting_review: Your email address is confirmed! The %{domain} staff is now reviewing your registration. You will receive an email if they approve your account!
        awaiting_review_title: Your registration is being reviewed
 diff --git a/config/navigation.rb b/config/navigation.rb
-index eda79c088c..b51e6e34dd 100644
+index 7538ef375c..b76a19dbe6 100644
 --- a/config/navigation.rb
 +++ b/config/navigation.rb
-@@ -89,6 +89,7 @@ SimpleNavigation::Configuration.run do |navigation|
-       s.item :webhooks, safe_join([material_symbol('inbox'), t('admin.webhooks.title')]), admin_webhooks_path, highlights_on: %r{/admin/webhooks}, if: -> { current_user.can?(:manage_webhooks) }
-       s.item :fasp, safe_join([material_symbol('extension'), t('admin.fasp.title')]), admin_fasp_providers_path, highlights_on: %r{/admin/fasp}, if: -> { current_user.can?(:manage_federation) } if Mastodon::Feature.fasp_enabled?
-       s.item :relays, safe_join([material_symbol('captive_portal'), t('admin.relays.title')]), admin_relays_path, highlights_on: %r{/admin/relays}, if: -> { !limited_federation_mode? && current_user.can?(:manage_federation) }
-+      s.item :bubble_domains, safe_join([material_symbol('bubble_chart'), t('admin.bubble_domains.title')]), admin_bubble_domains_path, highlights_on: %r{/admin/bubble_domains}, if: -> { current_user.can?(:manage_federation) }
+@@ -87,6 +87,7 @@ SimpleNavigation::Configuration.run do |navigation|
+       s.item :webhooks, navigation_label('inbox', t('admin.webhooks.title')), admin_webhooks_path, highlights_on: %r{/admin/webhooks}, if: -> { current_user.can?(:manage_webhooks) }
+       s.item :fasp, navigation_label('extension', t('admin.fasp.title')), admin_fasp_providers_path, highlights_on: %r{/admin/fasp}, if: -> { current_user.can?(:manage_federation) } if Mastodon::Feature.fasp_enabled?
+       s.item :relays, navigation_label('captive_portal', t('admin.relays.title')), admin_relays_path, highlights_on: %r{/admin/relays}, if: -> { !limited_federation_mode? && current_user.can?(:manage_federation) }
++      s.item :bubble_domains, navigation_label('bubble_chart', t('admin.bubble_domains.title')), admin_bubble_domains_path, highlights_on: %r{/admin/bubble_domains}, if: -> { current_user.can?(:manage_federation) }
      end
  
-     n.item :sidekiq, safe_join([material_symbol('diamond'), 'Sidekiq']), sidekiq_path, link_html: { target: 'sidekiq' }, if: -> { current_user.can?(:view_devops) }
+     n.item :sidekiq, navigation_label('diamond', 'Sidekiq'), sidekiq_path, link_html: { target: 'sidekiq' }, if: -> { current_user.can?(:view_devops) }
 diff --git a/config/routes/admin.rb b/config/routes/admin.rb
-index 4ca9dfe1ee..85f40c9577 100644
+index baa4f3e86e..69262f92d1 100644
 --- a/config/routes/admin.rb
 +++ b/config/routes/admin.rb
 @@ -108,6 +108,8 @@ namespace :admin do
@@ -1725,10 +1725,10 @@ index 4ca9dfe1ee..85f40c9577 100644
      member do
        post :clear_delivery_errors
 diff --git a/config/routes/web_app.rb b/config/routes/web_app.rb
-index bfb73a0bf7..39d3e3d7bc 100644
+index 3d0051af84..ca4b1eb28a 100644
 --- a/config/routes/web_app.rb
 +++ b/config/routes/web_app.rb
-@@ -28,6 +28,7 @@
+@@ -27,6 +27,7 @@
    /profile/(*any)
    /public
    /public/local

@@ -1,4 +1,4 @@
-From e23d95925d74fa910d3a05205582ac799a78370f Mon Sep 17 00:00:00 2001
+From fba4d6b979a9435cb2d0b892fce4987d74bd228b Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:07:08 +0700
 Subject: [PATCH 01/10] feature/reaction-list: emoji reactions backend +
@@ -968,10 +968,10 @@ index cdc70cf3d1..517116d28b 100644
          <ShareIconButton
            size='sm'
 diff --git a/app/javascript/flavours/glitch/components/status/index.tsx b/app/javascript/flavours/glitch/components/status/index.tsx
-index 7e3bb1bc3c..cb7bc84144 100644
+index 565ea60f2d..0b1da7d485 100644
 --- a/app/javascript/flavours/glitch/components/status/index.tsx
 +++ b/app/javascript/flavours/glitch/components/status/index.tsx
-@@ -30,6 +30,7 @@ import type { StatusHandlers } from './hooks';
+@@ -31,6 +31,7 @@ import type { StatusHandlers } from './hooks';
  import { StatusMeta } from './meta';
  import { StatusPrepend } from './prepend';
  import { StatusQuote } from './quote';

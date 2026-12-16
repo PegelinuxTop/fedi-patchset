@@ -1,4 +1,4 @@
-From 71392d5fed60caf1b47c072eb80028f59d0e12ba Mon Sep 17 00:00:00 2001
+From 32d1863bfec0bed9e0367997b6392448cd4e2e3f Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:28:10 +0700
 Subject: [PATCH 05/10] fedi/compat-overlay: upstream-churned files re-applied
@@ -52,10 +52,10 @@ index 323e673dcd..97b645d198 100644
  RUN \
    ldconfig; \
 diff --git a/app/javascript/flavours/glitch/components/media_gallery.jsx b/app/javascript/flavours/glitch/components/media_gallery.jsx
-index 248e820e84..a634f61282 100644
+index f146853f3f..94c0aa7c70 100644
 --- a/app/javascript/flavours/glitch/components/media_gallery.jsx
 +++ b/app/javascript/flavours/glitch/components/media_gallery.jsx
-@@ -227,6 +227,7 @@ class MediaGallery extends PureComponent {
+@@ -228,6 +228,7 @@ class MediaGallery extends PureComponent {
      autoplay: PropTypes.bool,
      onToggleVisibility: PropTypes.func,
      matchedFilters: PropTypes.arrayOf(PropTypes.string),
@@ -92,10 +92,10 @@ index db2c439bcf..3c998647db 100644
              <li>
                <Link to='/about' target={multiColumn ? '_blank' : undefined}>
 diff --git a/app/javascript/mastodon/components/media_gallery.jsx b/app/javascript/mastodon/components/media_gallery.jsx
-index ec5b63086a..2794d6b356 100644
+index 63abf53256..42651f7eae 100644
 --- a/app/javascript/mastodon/components/media_gallery.jsx
 +++ b/app/javascript/mastodon/components/media_gallery.jsx
-@@ -227,6 +227,7 @@ class MediaGallery extends PureComponent {
+@@ -228,6 +228,7 @@ class MediaGallery extends PureComponent {
      autoplay: PropTypes.bool,
      onToggleVisibility: PropTypes.func,
      matchedFilters: PropTypes.arrayOf(PropTypes.string),
