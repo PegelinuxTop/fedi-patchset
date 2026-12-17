@@ -1,4 +1,4 @@
-From 29570711678db6bdd9eb59f89159c941fd9ae00a Mon Sep 17 00:00:00 2001
+From c81f6181a7dd705d7fc2289a2f178f4b80360df6 Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:18:58 +0700
 Subject: [PATCH 04/10] fedi/branding-themes: sign-in banner, footers, custom
@@ -17782,7 +17782,7 @@ index 0000000000..d78b7e2a99
 +  @include light.tokens;
 +}
 diff --git a/app/javascript/styles/mastodon/admin.scss b/app/javascript/styles/mastodon/admin.scss
-index 11cbdd3cdf..cc52a1f2c2 100644
+index fefa64376e..ca88d8a8eb 100644
 --- a/app/javascript/styles/mastodon/admin.scss
 +++ b/app/javascript/styles/mastodon/admin.scss
 @@ -1538,12 +1538,17 @@ a.sparkline {

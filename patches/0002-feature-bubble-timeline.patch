@@ -1,4 +1,4 @@
-From 9ec025982e35fd2d3eec3ab68e17378b7b35bae0 Mon Sep 17 00:00:00 2001
+From f76f42d3c354c40cfb92b701c95e749ae04f17c1 Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:07:48 +0700
 Subject: [PATCH 02/10] feature/bubble-timeline: bubble domains, timeline +
@@ -1141,7 +1141,7 @@ index 0000000000..6a5b486862
 +<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M580-120q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-80q17 0 28.5-11.5T620-240q0-17-11.5-28.5T580-280q-17 0-28.5 11.5T540-240q0 17 11.5 28.5T580-200Zm80-200q-92 0-156-64t-64-156q0-92 64-156t156-64q92 0 156 64t64 156q0 92-64 156t-156 64Zm0-80q59 0 99.5-40.5T800-620q0-59-40.5-99.5T660-760q-59 0-99.5 40.5T520-620q0 59 40.5 99.5T660-480ZM280-240q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47Zm0-80q33 0 56.5-23.5T360-400q0-33-23.5-56.5T280-480q-33 0-56.5 23.5T200-400q0 33 23.5 56.5T280-320Zm300 80Zm80-380ZM280-400Z"/></svg>
 \ No newline at end of file
 diff --git a/app/models/account.rb b/app/models/account.rb
-index 1d1e6541e6..ae78164ec5 100644
+index b24aa6a7c6..e82957d83b 100644
 --- a/app/models/account.rb
 +++ b/app/models/account.rb
 @@ -170,7 +170,13 @@ class Account < ApplicationRecord
@@ -1639,7 +1639,7 @@ index 376c8faea9..1d4cefc188 100644
        = f.input :remote_topic_feed_access,
                  collection: f.object.class::FEED_ACCESS_MODES,
 diff --git a/config/locales/en.yml b/config/locales/en.yml
-index d527816765..f448e6d6d1 100644
+index d5901de2c0..a4eb5bb591 100644
 --- a/config/locales/en.yml
 +++ b/config/locales/en.yml
 @@ -407,6 +407,16 @@ en:
@@ -1659,7 +1659,7 @@ index d527816765..f448e6d6d1 100644
      collections:
        accounts: Accounts
        back_to_account: Back to account page
-@@ -1287,6 +1297,10 @@ en:
+@@ -1305,6 +1315,10 @@ en:
            local_feed: Local live feed
            overview: Overview
            trends: Trending
@@ -1670,7 +1670,7 @@ index d527816765..f448e6d6d1 100644
        registrations:
          moderation_recommandation: Please make sure you have an adequate and reactive moderation team before you open registrations to everyone!
          preamble: Control who can create an account on your server.
-@@ -1297,6 +1311,12 @@ en:
+@@ -1315,6 +1329,12 @@ en:
            none: Nobody can sign up
            open: Anyone can sign up
          warning_hint: We recommend using “Approval required for sign up” unless you are confident your moderation team can handle spam and malicious registrations in a timely fashion.
@@ -1683,7 +1683,7 @@ index d527816765..f448e6d6d1 100644
        security:
          authorized_fetch: Require authentication from federated servers
          authorized_fetch_hint: Decide when remote servers are required to authenticate when fetching content from this server.
-@@ -1641,6 +1661,7 @@ en:
+@@ -1659,6 +1679,7 @@ en:
    applications:
      created: Application successfully created
      destroyed: Application successfully deleted
@@ -1691,7 +1691,7 @@ index d527816765..f448e6d6d1 100644
      logout: Logout
      regenerate_token: Regenerate access token
      token_regenerated: Access token successfully regenerated
-@@ -1652,6 +1673,7 @@ en:
+@@ -1670,6 +1691,7 @@ en:
        help_html: If you have issues solving the CAPTCHA, you can get in touch with us through %{email} and we can assist you.
        hint_html: Just one more thing! We need to confirm you're a human (this is so we can keep the spam out!). Solve the CAPTCHA below and click "Continue".
        title: Security check
@@ -1853,7 +1853,7 @@ index 0000000000..79486c2ae0
 +  def down; end
 +end
 diff --git a/db/schema.rb b/db/schema.rb
-index 880f29d2be..97302b56c5 100644
+index b323dea3bd..0b5d62d5e7 100644
 --- a/db/schema.rb
 +++ b/db/schema.rb
 @@ -358,6 +358,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_182613) do
@@ -1870,7 +1870,7 @@ index 880f29d2be..97302b56c5 100644
    create_table "bulk_import_rows", force: :cascade do |t|
      t.bigint "bulk_import_id", null: false
      t.datetime "created_at", null: false
-@@ -1308,10 +1315,42 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_182613) do
+@@ -1310,10 +1317,42 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_182613) do
      t.index ["status_id"], name: "index_status_pins_on_status_id"
    end
  
@@ -1913,7 +1913,7 @@ index 880f29d2be..97302b56c5 100644
      t.bigint "reblogs_count", default: 0, null: false
      t.bigint "replies_count", default: 0, null: false
      t.bigint "status_id", null: false
-@@ -1716,6 +1755,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_182613) do
+@@ -1718,6 +1757,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_182613) do
    add_foreign_key "status_edits", "statuses", on_delete: :cascade
    add_foreign_key "status_pins", "accounts", name: "fk_d4cb435b62", on_delete: :cascade
    add_foreign_key "status_pins", "statuses", on_delete: :cascade

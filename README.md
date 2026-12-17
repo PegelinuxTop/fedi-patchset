@@ -5,7 +5,7 @@ on top of a current [glitch-soc](https://github.com/glitch-soc/mastodon) checkou
 from a stack of ten patches.
 
 - **Base commit**: `.base-commit` — glitch-soc `main`
-  `88940b9e89d2e6b32a9ab2155ccd07a51a272918` (2026-12-16, v5.1.0-alpha.3)
+  `b9d4cd4a71913e0e27458c118ac817727e31845e` (2026-12-17, v5.1.0-alpha.4)
 - **Result**: 10 patches, 471 files changed, +54996 / −304 against that commit
 - **Licence**: AGPL-3.0, like glitch-soc and Mastodon — see [LICENSE](LICENSE)
 

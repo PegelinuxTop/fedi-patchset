@@ -1,4 +1,4 @@
-From fba4d6b979a9435cb2d0b892fce4987d74bd228b Mon Sep 17 00:00:00 2001
+From 9184615a466be28bd25a5e80b52e4cd15563d0af Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:07:08 +0700
 Subject: [PATCH 01/10] feature/reaction-list: emoji reactions backend +
@@ -884,7 +884,7 @@ index 3a6c03e18d..4900c49486 100644
        <Popover
          isOpen={open}
 diff --git a/app/javascript/flavours/glitch/components/status/action_bar.tsx b/app/javascript/flavours/glitch/components/status/action_bar.tsx
-index cdc70cf3d1..517116d28b 100644
+index 65e062ba1f..59e6f3af96 100644
 --- a/app/javascript/flavours/glitch/components/status/action_bar.tsx
 +++ b/app/javascript/flavours/glitch/components/status/action_bar.tsx
 @@ -6,11 +6,12 @@ import classNames from 'classnames';
@@ -994,7 +994,7 @@ index 565ea60f2d..0b1da7d485 100644
                  <StatusActionBar
                    statusId={status.id}
 diff --git a/app/javascript/flavours/glitch/components/status/meta.tsx b/app/javascript/flavours/glitch/components/status/meta.tsx
-index ac150788e2..cf68e4dcb1 100644
+index 8e3586e905..3fbc92d387 100644
 --- a/app/javascript/flavours/glitch/components/status/meta.tsx
 +++ b/app/javascript/flavours/glitch/components/status/meta.tsx
 @@ -115,6 +115,15 @@ export const StatusMeta: React.FC<{
