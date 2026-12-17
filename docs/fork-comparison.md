@@ -17,11 +17,11 @@ branch as a remote-tracking ref.
 ## Which fork ref to compare against
 
 `fedi.my.id@dev` is rebuilt from this series on every sync; the latest was
-2026-12-17: commit `b4a70eee34` (`b4a70eee34ce49fe4a18eba51f283fd895d87399`), whose
+2026-12-18: commit `f30e570294` (`f30e5702943cba9b071710d42af3cce456d02530`), whose
 second parent is the series and whose tree is the verified build tree
-`a0326635f809103a97d859a4f306c895daced85e`, pushed as a fast-forward over the
-previous dev `f0178a89eb` (`f0178a89eb6df1edb07d4b112481c50bde3209d2`, kept as the
-branch `backup-20261217`). The default
+`d625449b86cb55e06d368e3389509e1f59843b26`, pushed as a fast-forward over the
+previous dev `b4a70eee34` (`b4a70eee34ce49fe4a18eba51f283fd895d87399`, kept as the
+branch `backup-20261218`). The default
 `--fork-ref origin/dev` therefore compares the result with itself — a **mirror
 check**: 0 differing paths, all 471 fork changes present, all 471 fork-only files
 byte-identical. To reproduce the analysis below, compare against a fork ref from
@@ -77,15 +77,15 @@ Exit status 0 means: nothing lost, no path differs for an unexplained reason.
 
 ### Mirror check — against `dev`
 
-`.base-commit` `88940b9e89`, fork `origin/dev` `b4a70eee34`. Because `dev` *is* the
+`.base-commit` `b9d4cd4a71`, fork `origin/dev` `f30e570294`. Because `dev` *is* the
 result, the merge point is the base commit itself and the two trees are identical:
 
 ```
 ==> Inputs
-  result     : ~/src/fedi.my.id (b4a70eee34)
-  fork       : fedi.my.id (origin/dev b4a70eee34)
-  base       : 88940b9e89 (glitch-soc)
-  merge point: 88940b9e89 (the fork's last glitch-soc merge)
+  result     : ~/src/fedi.my.id (f30e570294)
+  fork       : fedi.my.id (origin/dev f30e570294)
+  base       : b9d4cd4a71 (glitch-soc)
+  merge point: b9d4cd4a71 (the fork's last glitch-soc merge)
 
 ==> Fork changes preserved (fork relative to its merge point)
   files the fork changed since the merge point : 471
