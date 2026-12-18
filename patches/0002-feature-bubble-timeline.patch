@@ -1,4 +1,4 @@
-From f76f42d3c354c40cfb92b701c95e749ae04f17c1 Mon Sep 17 00:00:00 2001
+From cf7ae88978547ecbdb176f34986e9a1f360d3822 Mon Sep 17 00:00:00 2001
 From: Rezha Julio <contact@rezhajulio.id>
 Date: Tue, 6 Oct 2026 01:07:48 +0700
 Subject: [PATCH 02/10] feature/bubble-timeline: bubble domains, timeline +
@@ -1700,7 +1700,7 @@ index d5901de2c0..a4eb5bb591 100644
        awaiting_review: Your email address is confirmed! The %{domain} staff is now reviewing your registration. You will receive an email if they approve your account!
        awaiting_review_title: Your registration is being reviewed
 diff --git a/config/navigation.rb b/config/navigation.rb
-index 7538ef375c..b76a19dbe6 100644
+index a38908880d..0e82b3eb6f 100644
 --- a/config/navigation.rb
 +++ b/config/navigation.rb
 @@ -87,6 +87,7 @@ SimpleNavigation::Configuration.run do |navigation|
